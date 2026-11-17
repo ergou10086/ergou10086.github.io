@@ -1,0 +1,2015 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light" data-wallpaper-mode="split" data-wallpaper-home="false" data-wallpaper-active="false"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><script>(()=>{const c={"defaultMode":"split","firstImage":"bg4.mp4","intervalSeconds":300,"transitionMs":800,"preloadLeadSeconds":20,"respectReducedMotion":true,"saveDataPosterOnly":true,"isHome":false,"images":[{"id":"bg.png","kind":"image","desktop":"/images/bg/optimized/bg-bd33e3ce30cc86-desktop.webp","mobile":"/images/bg/optimized/bg-bd33e3ce30cc86-mobile.webp","poster":"/images/bg/optimized/bg-bd33e3ce30cc86-desktop.webp","desktopWidth":2560,"mobileWidth":960,"position":"50% 50%","duration":null,"originalBytes":5139739,"desktopBytes":302132,"mobileBytes":88738},{"id":"bg2.jpg","kind":"image","desktop":"/images/bg/optimized/bg2-e4715d5e9daf96-desktop.webp","mobile":"/images/bg/optimized/bg2-e4715d5e9daf96-mobile.webp","poster":"/images/bg/optimized/bg2-e4715d5e9daf96-desktop.webp","desktopWidth":2560,"mobileWidth":960,"position":"50% 50%","duration":null,"originalBytes":10918841,"desktopBytes":266840,"mobileBytes":72478},{"id":"bg3.gif","kind":"video","desktop":"/images/bg/optimized/bg3-61a283eeee6a64-desktop.mp4","mobile":"/images/bg/optimized/bg3-61a283eeee6a64-mobile.mp4","poster":"/images/bg/optimized/bg3-61a283eeee6a64-poster.webp","desktopWidth":1920,"mobileWidth":960,"position":"50% 50%","duration":15,"originalBytes":89164487,"desktopBytes":3931611,"mobileBytes":1077943},{"id":"bg4.mp4","kind":"video","desktop":"/images/bg/optimized/bg4-42e7200c64e75f-desktop.mp4","mobile":"/images/bg/optimized/bg4-42e7200c64e75f-mobile.mp4","poster":"/images/bg/optimized/bg4-42e7200c64e75f-poster.webp","desktopWidth":1920,"mobileWidth":960,"position":"50% 50%","duration":30,"originalBytes":207425782,"desktopBytes":26066067,"mobileBytes":6623490},{"id":"bg5.gif","kind":"video","desktop":"/images/bg/optimized/bg5-5416db4f8c9e72-desktop.mp4","mobile":"/images/bg/optimized/bg5-5416db4f8c9e72-mobile.mp4","poster":"/images/bg/optimized/bg5-5416db4f8c9e72-poster.webp","desktopWidth":1696,"mobileWidth":960,"position":"50% 50%","duration":30,"originalBytes":123463815,"desktopBytes":22249450,"mobileBytes":4111996},{"id":"bg6.mp4","kind":"video","desktop":"/images/bg/optimized/bg6-895ad276f8cba1-ba54440-desktop.mp4","mobile":"/images/bg/optimized/bg6-895ad276f8cba1-ba54440-mobile.mp4","poster":"/images/bg/optimized/bg6-895ad276f8cba1-ba54440-poster.webp","desktopWidth":1920,"mobileWidth":960,"position":"50% 50%","duration":266.033333,"originalBytes":159741584,"desktopBytes":45524136,"mobileBytes":26464376}]};let p={};try{p=JSON.parse(localStorage.getItem('ergoutree-wallpaper')||'{}')}catch(e){}const h=document.documentElement,m=['split','unified'].includes(p.mode)?p.mode:c.defaultMode;const a=c.images.find(x=>x.id===p.image)||c.images.find(x=>x.id===c.firstImage)||c.images[0];h.dataset.wallpaperMode=m;h.dataset.wallpaperHome=String(c.isHome);h.dataset.wallpaperActive=String(c.isHome||m==='unified');h.style.setProperty('--wallpaper-transition',c.transitionMs+'ms');c.initialId=a.id;c.initialMode=m;window.__SITE_WALLPAPER__=c;if(c.isHome||m==='unified'){const u=a.kind==='video'?a.poster:(matchMedia('(max-width:768px)').matches?a.mobile:a.desktop);h.style.setProperty('--wallpaper-start','url('+JSON.stringify(u)+')');const l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;l.fetchPriority='high';document.head.appendChild(l)}})();</script><link rel="stylesheet" href="/css/backgrounds.css"><script src="/js/backgrounds.js" defer></script><title>大模型基础 part1上—LLM运行机制之Transformer模型内部机制 | ErgouTree's Blog</title><meta name="author" content="ErgouTree"><meta name="copyright" content="ErgouTree"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="LLM 运行机制概论 LLM 在做什么 LLM 是一个 下一个 token 预测器 给定一段文本，也就是 token 序列，模型输出词表中每个 token 作为下一个词的概率分布。然后从中采样出一个 token，拼接到输入末尾，再重复这个过程，这就是自回归生成，你看到的所有智能表现，本质上都是这个简单机制在超大规模下的涌现结果。 其中，输入，意思就是，文本被表示成 token 序列，">
+<meta property="og:type" content="article">
+<meta property="og:title" content="大模型基础 part1上—LLM运行机制之Transformer模型内部机制">
+<meta property="og:url" content="https://www.ergoutreegal.cn/posts/51601.html">
+<meta property="og:site_name" content="ErgouTree&#39;s Blog">
+<meta property="og:description" content="LLM 运行机制概论 LLM 在做什么 LLM 是一个 下一个 token 预测器 给定一段文本，也就是 token 序列，模型输出词表中每个 token 作为下一个词的概率分布。然后从中采样出一个 token，拼接到输入末尾，再重复这个过程，这就是自回归生成，你看到的所有智能表现，本质上都是这个简单机制在超大规模下的涌现结果。 其中，输入，意思就是，文本被表示成 token 序列，">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.ergoutreegal.cn/images/posts/cover_java12.jpg">
+<meta property="article:published_time" content="2026-11-13T02:40:04.000Z">
+<meta property="article:modified_time" content="2026-11-17T11:31:07.660Z">
+<meta property="article:author" content="ErgouTree">
+<meta property="article:tag" content="算法">
+<meta property="article:tag" content="大语言模型">
+<meta property="article:tag" content="数学">
+<meta property="article:tag" content="基础知识">
+<meta property="article:tag" content="学习笔记">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.ergoutreegal.cn/images/posts/cover_java12.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "大模型基础 part1上—LLM运行机制之Transformer模型内部机制",
+  "url": "https://www.ergoutreegal.cn/posts/51601.html",
+  "image": "https://www.ergoutreegal.cn/images/posts/cover_java12.jpg",
+  "datePublished": "2026-11-13T02:40:04.000Z",
+  "dateModified": "2026-11-17T11:31:07.660Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ErgouTree",
+      "url": "https://github.com/ergou10086"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/pi.ico"><link rel="canonical" href="https://www.ergoutreegal.cn/posts/51601.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?https://hm.baidu.com/hm.js?a6ab1b78e2c6320b664f31e8b9bf0e36";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+btf.addGlobalFn('pjaxComplete', () => {
+  _hmt.push(['_trackPageview',window.location.pathname])
+}, 'baidu_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '大模型基础 part1上—LLM运行机制之Transformer模型内部机制',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/littleGame.css"><link rel="stylesheet" href="/css/weather.css"><link rel="stylesheet" href="/css/sidebar-cards.css"><link rel="stylesheet" href="/css/gallery-mosaic.css"><link rel="stylesheet" href="/css/site-extras.css"><link rel="stylesheet" href="/css/taxonomy.css"><link rel="stylesheet" href="/css/navigation.css"><link rel="stylesheet" href="/css/comment-media.css"><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><link rel="stylesheet" href="/css/custom.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiper.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiperstyle.css" media="print" onload="this.media='all'"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/themes/blue/pace-theme-minimal.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js/pace.min.js"></script><div id="site-wallpaper" aria-hidden="true"><noscript><img class="wallpaper-media" src="/images/bg/optimized/bg4-42e7200c64e75f-poster.webp" alt=""></noscript></div><div id="web_bg" style="background: linear-gradient(20deg, #0062be, #925696, #cc426e, #fb0347);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/arp.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">371</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">246</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">65</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/series/"><i class="fa-fw fas fa-layer-group"></i><span> Series</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/gallery/"><i class="fa-fw fas fa-images"></i><span> Gallery</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/games/"><i class="fa-fw fas fa-trophy"></i><span> GalGame</span></a></li><li><a class="site-page child" href="/video/"><i class="fa-fw fas fa-video"></i><span> Video</span></a></li><li><a class="site-page child" href="/viewpoint/"><i class="fa-fw fas fa-calculator"></i><span> ViewPoint</span></a></li><li><a class="site-page child" href="/littleGame/"><i class="fa-fw fas fa-thumbs-up"></i><span> littleGame</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div><div class="menus_item"><a class="site-page" href="/random/"><i class="fa-fw fas fa-shuffle"></i><span> Random</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/images/posts/cover_java12.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/" data-wallpaper-next=""><span class="site-name">ErgouTree's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">大模型基础 part1上—LLM运行机制之Transformer模型内部机制</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/series/"><i class="fa-fw fas fa-layer-group"></i><span> Series</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/gallery/"><i class="fa-fw fas fa-images"></i><span> Gallery</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/games/"><i class="fa-fw fas fa-trophy"></i><span> GalGame</span></a></li><li><a class="site-page child" href="/video/"><i class="fa-fw fas fa-video"></i><span> Video</span></a></li><li><a class="site-page child" href="/viewpoint/"><i class="fa-fw fas fa-calculator"></i><span> ViewPoint</span></a></li><li><a class="site-page child" href="/littleGame/"><i class="fa-fw fas fa-thumbs-up"></i><span> littleGame</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div><div class="menus_item"><a class="site-page" href="/random/"><i class="fa-fw fas fa-shuffle"></i><span> Random</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">大模型基础 part1上—LLM运行机制之Transformer模型内部机制<a class="post-edit-link" href="https://github.com/ergou10086/ergou10086.github.io/edit/main/source/_posts/_posts/大模型基础part1上—LLM运行机制之Transformer模型内部机制.md" title="编辑" target="_blank"><i class="fas fa-pencil-alt"></i></a></h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-13T02:40:04.000Z" title="发表于 2026-11-13 10:40:04">2026-11-13</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-17T11:31:07.660Z" title="更新于 2026-11-17 19:31:07">2026-11-17</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/">大模型基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">21.6k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>69分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="llm-运行机制概论">LLM 运行机制概论</h2>
+<h3 id="llm-在做什么">LLM 在做什么</h3>
+<p><strong>LLM 是一个 下一个 token 预测器</strong></p>
+<p>给定一段文本，也就是 token 序列，模型输出词表中每个 token
+作为下一个词的概率分布。然后从中采样出一个
+token，拼接到输入末尾，再重复这个过程，这就是自回归生成，你看到的所有智能表现，本质上都是这个简单机制在超大规模下的涌现结果。</p>
+<p>其中，输入，意思就是，文本被表示成 token
+序列，这里面涉及到分词的问题</p>
+<p>模型不直接处理”字”或”词”，而是处理 <strong>token</strong>。token
+是词表里的一个编号，一句话先被分词器切成若干 token，再映射成整数 ID
+序列。例如，输入 “我爱LLM” 可能被切成
+<code>["我", "爱", "LL", "M"]</code> 四个 token，对应 ID 如
+<code>[235, 1024, 8821, 77]</code>。模型看到的只是这串数字。</p>
+<p>所以说，token 不等于字，也不等于词。英文常用子词，中文可能一个字一个
+token
+也可能多字合并，数字和代码的切分往往很反直觉。这一步直接决定了后面的成本和效果，因此，token
+数就是现代 LLM 的计费单位</p>
+<p>然后，计算，意思是，模型输出 词表中每个 token 的概率分布</p>
+<p>模型接收这串 ID，经过嵌入层和 Transformer
+各层，最后在输出层对词表中每一个 token 都算一个分数（logit），再经
+softmax 归一化成概率。</p>
+<p>输出是一个长度等于词表大小的向量，例如
+<code>[0.0001, 0.02, ..., 0.35, ...]</code>。这个分布的含义是，<strong>给定前面这些
+token，下一个 token
+是词表中每个词的概率分别是多少</strong>。所有概率之和为 1。例如，输入
+“今天天气真” 之后，模型可能输出：<code>"好"</code>
+0.42、<code>"不错"</code> 0.18、<code>"热"</code> 0.09……</p>
+<p>然后，采样，意思是，从分布里挑一个 token</p>
+<p>因为在上面，计算中我们得到了概率分布，LLM
+还要决定选哪个，这一步就是解码/采样策略，直接决定输出的风格</p>
+<ul>
+<li><strong>贪婪（greedy）</strong>：永远选概率最高的，确定、但可能呆板、重复。</li>
+<li><strong>温度（temperature）</strong>：调整分布的 尖锐/平缓
+程度。温度低→更确定；温度高→更随机、更有创造性也更易出错。</li>
+<li><strong>Top-k / Top-p（nucleus）</strong>：只在概率最高的一批 token
+里采样，砍掉长尾垃圾。</li>
+<li><strong>Beam Search</strong>：保留多条候选路径，追求整体最优</li>
+</ul>
+<p>然后，这就完成了吗？实际上，我们就得到了一个
+Token，因此，这个过程需要不断循环，拼接、重复，这就是自回归</p>
+<p>采样出一个 token
+后，把它<strong>追加到输入序列末尾</strong>，形成新的输入，再跑一次前向传播，得到下一个
+token 的分布，再采样……如此循环，直到结束</p>
+<p>这个 用自己上一步的输出作为下一步输入 的过程，就叫
+<strong>自回归生成（autoregressive generation）</strong>。</p>
+<p>这里有个重要后果，每生成一个 token
+都要重新跑一次前向传播，而且输入越来越长。如果每次都从头算注意力，代价是平方级增长。这就是为什么需要
+<strong>KV-Cache</strong>，来缓存已算过的
+K/V，避免重复计算，它是让自回归在工程上可行的关键优化</p>
+<p>智能表现是这一简单机制的涌现，因为，机制本身很简单，目标函数只有一个：给定前文，最大化下一个正确
+token
+的概率。剩下的所有能力都必须从这个预测目标里长出来。当参数量、数据量、训练算力达到某个量级，模型开始表现出训练目标里没有显式要求的能力，这些能力不是被单独编程进去的，而是在为了预测下一个
+token 而压缩海量文本规律，这个过程中副产品式地出现的。</p>
+<h3 id="了解transformer架构">了解Transformer架构</h3>
+<p>Transformer 是现代 LLM 的基础骨架，这个 2017 年 Google 在论文 <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1706.03762">《Attention Is All You
+Need》</a> 中提出的架构，彻底改变了序列建模的范式，只不过中间隔了 7
+年的工程积累，海量的预训练数据、几亿到几千亿参数的规模、RLHF/DPO
+等对齐技术、KV-Cache 等推理优化。</p>
+<table>
+<colgroup>
+<col style="width: 27%">
+<col style="width: 39%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>RNN（旧范式）</th>
+<th>Transformer（新范式）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>处理方式</td>
+<td>一个字一个字串行读</td>
+<td>所有位置<strong>并行</strong>看</td>
+</tr>
+<tr>
+<td>任意两词的关系</td>
+<td>要一步步传递，隔得远就衰减</td>
+<td><strong>直接交互</strong>，一步到位</td>
+</tr>
+<tr>
+<td>能否大规模并行训练</td>
+<td>难</td>
+<td>天然适合 GPU</td>
+</tr>
+</tbody>
+</table>
+<p>Transformer
+把串行递推换成了全局并行注意力，这才让用海量数据加上超大参数训练在工程上变得可行，而这正是今日
+LLM 如此宏大的前提。</p>
+<p>架构大约如下</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">文本 → token 序列 → 词嵌入 + 位置编码</span><br><span class="line">        ↓</span><br><span class="line">   ┌─ 重复 N 层 ─────────────┐</span><br><span class="line">   │  ① 多头自注意力          │  ← 让 token 之间交换信息</span><br><span class="line">   │  ② 前馈网络 FFN          │  ← 对每个位置做非线性加工</span><br><span class="line">   │  （每层配残差 + 归一化）  │  ← 让深层网络能训得动</span><br><span class="line">   └─────────────────────────┘</span><br><span class="line">        ↓</span><br><span class="line">   输出层 → 词表上的概率分布 → （接回上一节的&quot;采样&quot;）</span><br></pre></td></tr></table></figure>
+<ul>
+<li><strong>词嵌入</strong>：把 token ID
+变成向量，语义相近的向量也相近。</li>
+<li><strong>位置编码</strong>：自注意力本身不认顺序，得额外告诉模型谁在前谁在后。</li>
+<li><strong>多头自注意力</strong>：让序列里任意两个 token
+直接对话，互相参考信息。多头是指同时从多个角度并行地看。</li>
+<li><strong>因果掩码</strong>：因为要预测下一个词，必须保证只能看前文、不能偷看后文</li>
+<li><strong>前馈网络
+FFN</strong>：对每个位置的信息单独做加工，常被理解为模型的知识库</li>
+<li><strong>残差 + 归一化</strong>：让几十层堆叠还能稳定训练。</li>
+<li><strong>输出层</strong>：把结果投影到词表大小，得到概率分布</li>
+</ul>
+<p>整个 LLM 预测下一个 token 的循环，就是靠这个结构一次次跑出来的。</p>
+<p>为什么 Transformer 能成为主流的架构</p>
+<ul>
+<li><strong>能并行</strong>：所有位置同时算，训练效率高。</li>
+<li><strong>擅长长距离</strong>：任意两个 token 直接交互，不像 RNN
+要一步步传递、越远丢失的越多。</li>
+<li><strong>好扩展</strong>：加层、加宽就能变大，适配现代LLM的大规模堆叠的路线。</li>
+</ul>
+<p>所以说，语言模型是自然语言处理的核心任务之一，而 Transformer
+之所以成为现代语言模型乃至 LLM
+的骨架，正是因为它同时满足了”能并行、擅长长距离、好扩展”这三个规模化训练的前提。</p>
+<h3 id="从输入到输出是一次前向传播的流程">从输入到输出是一次前向传播的流程</h3>
+<p>前向传播是一次 LLM
+完成的运行，从输入文本到输出概率分布，依次经过这些阶段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">输入文本 &quot;今天天气真&quot;</span><br><span class="line">   │  ① 分词 Tokenization</span><br><span class="line">   ▼</span><br><span class="line">token ID 序列 [1024, 235, 77, ...]</span><br><span class="line">   │  ② 词嵌入 Embedding</span><br><span class="line">   ▼</span><br><span class="line">向量序列（每个 token 一个向量）</span><br><span class="line">   │  ③ 位置编码 Positional Encoding</span><br><span class="line">   ▼</span><br><span class="line">带位置信息的向量序列</span><br><span class="line">   │  ④ N 层 Transformer Block（每层：多头注意力 → FFN，各带残差+归一化）</span><br><span class="line">   ▼</span><br><span class="line">最后一层的隐藏状态（每个位置一个向量）</span><br><span class="line">   │  ⑤ 取最后一个位置的向量（因果 LM）</span><br><span class="line">   ▼</span><br><span class="line">   │  ⑥ 输出层投影到词表 → logits</span><br><span class="line">   ▼</span><br><span class="line">   │  ⑦ softmax 归一化</span><br><span class="line">   ▼</span><br><span class="line">词表上的概率分布 → </span><br></pre></td></tr></table></figure>
+<p>分词，就是原始文本字符串，分词器按词表把文本切成 token，再把每个
+token 映射成整数
+ID，就得到了一个整数序列。因为模型只认数字，不认字符。分词粒度直接决定序列长度，也就决定了成本和效果。</p>
+<ul>
+<li>这一步在模型<strong>外部</strong>完成，分词器是独立组件，不在神经网络前向传播里，但它是整条流水线的入口</li>
+</ul>
+<p>词嵌入，这一步是上文 Token ID 到 向量 的转换，输入的 token ID
+序列，被用一个可学习的嵌入矩阵（大小 = 词表大小 × 隐藏维度），每个 ID
+查表，换成稠密向量，输出了一个形状为 <code>[序列长度, 隐藏维度]</code>
+的矩阵，每个 token 对应一行向量。</p>
+<ul>
+<li>因为，神经网络运算的是连续向量。嵌入让语义相近的 token
+在向量空间里也相近，这是模型能够具有理解的起点。</li>
+<li>隐藏维度是模型的核心宽度，后续所有计算都在这个维度上进行。</li>
+</ul>
+<p>位置编码，注入顺序信息，这一步为嵌入中产生的 token
+向量序列，进行顺序信息注入，给每个位置的向量加上位置信息，输出是形状不变，带位置信息的向量序列。</p>
+<ul>
+<li>因为，自注意力本身是无序的，它只看 token
+之间的相关性，不看谁在前谁在后。“猫追狗”和”狗追猫”在纯注意力眼里一样。所以说必须显式告诉模型顺序，否则文本的乱序会造成后面的生成破坏</li>
+<li>现代 LLM 多用 RoPE（旋转位置编码），把位置编码进 Q/K
+的相对关系，对长上下文更友好。细节留给位置编码章节</li>
+</ul>
+<p>N 层 Transformer
+Block，进行核心计算，带位置信息的向量序列作为输入，依次通过 N
+个结构相同的 Block。每个 Block 内：</p>
+<ul>
+<li>多头自注意力：每个 token 用它的 Q 去和所有 token 的 K
+匹配，得到注意力权重，再对 V 加权求和，让 token
+之间交换信息。因为是因果语言模型，有一个因果掩码，保证每个位置只能看到自己和前面的位置。
+<ul>
+<li>Q = Query（查询），K = Key（键），V = Value（值），合称
+<strong>QKV</strong>，是自注意力机制（Self-Attention）里的三个向量。
+<ul>
+<li>Q（Query）：这个 token 想找什么——它的提问。</li>
+<li>K（Key）：这个 token 能被怎样匹配——它的标签/索引。</li>
+<li>V（Value）：这个 token 实际携带的信息——它的内容。</li>
+</ul></li>
+</ul></li>
+<li>残差 + 归一化：稳定深层训练。</li>
+<li>前馈网络
+FFN：对每个位置的向量独立做非线性变换，加工信息，承载知识</li>
+</ul>
+<p>这样，经过 N 层后，得到每个位置一个 高度抽象 的隐藏状态向量，形状仍是
+<code>[序列长度, 隐藏维度]</code>。</p>
+<p>这是模型真正思考的地方，注意力负责位置间信息流动，FFN
+负责逐位置加工，层层堆叠实现从浅层语法到深层语义的抽象。</p>
+<p>然后取最后一个位置的向量，也就是输入为最后一层输出的
+<code>[序列长度, 隐藏维度]</code>。因为任务是 预测下一个
+token，只需要序列最后一个位置的隐藏状态，因为，它已经通过注意力机制看过了前面所有
+token。输出为一个长度为隐藏维度的向量。</p>
+<ul>
+<li>这是因果模型最关键的一步，同时这也是 Decoder-only
+因果语言模型的标准做法。前面每个位置的输出在训练时也有用（并行算每个位置的预测），但推理生成下一个
+token 时，只用最后一个位置。</li>
+<li>自注意力要算每对 token 的关系，复杂度
+O(n²)。序列越长，一次前向传播越贵。这解释了为什么长上下文昂贵。这里引出了
+KV-Cache，既然每步只用最后一个位置，前面位置的 K/V
+其实可以缓存复用，这就是后面推理优化</li>
+</ul>
+<p>输出层投影，输入最后一个位置的隐藏向量，经过一个线性层，投影到<strong>词表大小</strong>的维度。这个线性层常与词嵌入矩阵共享权重，然后，输出一个长度等于词表大小的向量，每个向量对应一个
+token 的分数（logit）</p>
+<p>最后是 softmax，把 logits 变成 概率分布，输入 logits 向量，进行
+softmax 归一化，把所有分数变成 0–1 之间、总和为 1
+的概率。这样就得到了词表上的概率分布</p>
+<p>所以说，整条链路是这样的</p>
+<blockquote>
+<p>文本先被分词成 token ID，查嵌入表变成向量，加上位置信息，送进 N 层
+Transformer Block。每一层里，自注意力让 token
+互相交换信息（且只能看前文），FFN
+对每个位置加工，残差和归一化保证深层稳定。走完 N
+层后，取最后一个位置的隐藏向量，经输出层投影到词表、softmax
+成概率分布，这就是”下一个 token 的概率分布”。然后按采样策略选一个
+token，拼回输入，再跑一次同样的前向传播，如此循环，就是自回归生成。</p>
+<p>因此，一次前向传播是生成<strong>一个</strong> token
+的完整计算。所谓生成一整段话，就是把这条流水线跑很多遍。</p>
+</blockquote>
+<h2 id="分词">分词</h2>
+<h3 id="token-和字词没有固定一一对应">Token
+和字、词没有固定一一对应</h3>
+<p>Tokenizer 接到文本后，会把它拆成大小不等的片段。比如
+<code>你好，我是小 G。</code> 可以得到这样一组示意结果：</p>
+<ul>
+<li>原文：<code>你好，我是小 G。</code></li>
+<li>切分：<code>[你好]</code> <code>[，]</code> <code>[我是]</code>
+<code>[小 G]</code> <code>[。]</code></li>
+<li>统计：原文 9 字符 → Token 数 5 个 → 压缩比约 1.8 倍</li>
+</ul>
+<p>实际结果取决于目标模型的
+Tokenizer，同一段文本换一个供应商或模型版本，Token
+序列就可能改变。OpenAI 也提供了可直接查看切分结果的 <a target="_blank" rel="noopener" href="https://platform.openai.com/tokenizer">Tokenizer 工具</a></p>
+<p>上文我们知道，大模型生成回答的方式是自回归生成，每一步都依赖前面所有内容，逐步补出完整回答。</p>
+<ul>
+<li>你打“今天天气真”，大模型看到前面一大段文本，预测下一个最可能的
+Token；</li>
+<li>生成一个 Token
+后，把它<strong>追加到上下文末尾</strong>，再预测下一个；</li>
+<li>循环直到遇到结束标记或达到 Max Tokens。</li>
+</ul>
+<p>所以说，<strong>Token</strong>
+就是模型每一步补的文本碎片，<strong>上下文窗口</strong>就是一次调用可处理的总
+Token 上限</p>
+<p>那么 Token
+很明显，不是一个字也不是一个词，它是一个更抽象的单位，Tokenizer
+把文本拆成<strong>大小不等的片段</strong>，我们确定不了一个 Token
+的具体长度，<strong>Token
+和字、词没有固定一一对应</strong>，英文单词可能占多个
+Token，中文也可能一词多 Token，或多字合成一个
+Token。但是容量规划可以先用经验值估算，DeepSeek 官方数据给出的换算是 1
+个英文字符约消耗 0.3 Token、1 个中文字符约消耗 0.6 Token，也就是每个
+Token 约为 3.3 个英文字符或 1.7 个中文字符。“趋近 1 字 1
+Token”只可能出现在部分高频词上。</p>
+<p>Token
+的切分会涉及到一些问题，如果固定按字切，词表小，但序列变长，成本高、模型要处理更长的依赖；如果固定按词切，序列短，但中文词组数量巨大，词表会爆炸；</p>
+<p>所以现代的 Token 切分会使用 BPE、Unigram
+等子词算法，这是一个折中，这些算法高频片段整体保留，低频词继续拆小。这是目前主流做法。</p>
+<p><strong>特殊 Token</strong>：除了文本内容对应的
+Token，模型内部还会使用一些特殊标记，这些也会计入 Token 总数：</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 44%">
+<col style="width: 33%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr>
+<th>特殊 Token</th>
+<th>用途</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BOS（Beginning of Sequence）</td>
+<td>标记序列开始</td>
+<td><code>&lt;s&gt;</code></td>
+</tr>
+<tr>
+<td>EOS（End of Sequence）</td>
+<td>标记序列结束</td>
+<td><code>&lt;/s&gt;</code></td>
+</tr>
+<tr>
+<td>PAD（Padding）</td>
+<td>批处理时填充短序列</td>
+<td><code>&lt;pad&gt;</code></td>
+</tr>
+<tr>
+<td>工具调用标记</td>
+<td>Function Calling 边界</td>
+<td><code>&lt;tool_call/&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>这些特殊 Token 通常对用户不可见，但会占用上下文窗口。</p>
+<p>然后，多模态的内容，图片，音视频，其他内容，它们的 Token
+机会会更加复杂，而且进入多模态 RAG 后，还会变的更加复杂。</p>
+<h3 id="token-是什么">Token 是什么</h3>
+<p><strong>Token
+是大语言模型处理序列信息时使用的基本离散单位，也是连接原始文本与神经网络计算过程的基础表示。</strong></p>
+<p>从自然语言处理（NLP）的角度来看，Token
+可以理解为文本经过分词器（Tokenizer）编码后得到的离散符号。上文也说了，它不必对应一个完整的单词或汉字，而是由模型使用的词表和分词规则共同定义的基本序列元素。</p>
+<p>而且，<strong>Token 本身并不是向量</strong>，因为此时 Token
+还是一个比较抽象的文本内容，还没到把 Token
+转换成模型直接进行数学运算的数值特征——也就是向量，这一步呢，它只是词表中的一个离散符号</p>
+<p>在实际计算过程中，每个 Token 会通过词表映射为唯一的整数标识，即 Token
+ID，再通过嵌入层（Embedding）转换为连续的向量表示，才能参与 Transformer
+内部的矩阵运算。</p>
+<p>因此，Token、Token ID 和 Token Embedding 是三个不同层次的概念：：</p>
+<table>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 44%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr>
+<th>概念</th>
+<th>定义</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Token</td>
+<td>文本经过 Tokenizer 切分或编码后形成的离散符号</td>
+<td>定义模型处理的基本序列单位</td>
+</tr>
+<tr>
+<td>Token ID</td>
+<td>Token 在模型词表中的唯一整数标识</td>
+<td>将离散符号转换成模型可索引的数字形式</td>
+</tr>
+<tr>
+<td>Token Embedding</td>
+<td>Token ID 经过嵌入矩阵映射得到的稠密向量</td>
+<td>将离散符号转换为神经网络能够计算的连续特征</td>
+</tr>
+</tbody>
+</table>
+<p>一段文本经过 Tokenizer 处理后，可能得到以下结果：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">原始文本：</span><br><span class="line">&quot;今天天气很好&quot;</span><br><span class="line"></span><br><span class="line">        ↓ Tokenization</span><br><span class="line"></span><br><span class="line">Token 序列：</span><br><span class="line">[&quot;今天&quot;, &quot;天气&quot;, &quot;很&quot;, &quot;好&quot;]</span><br><span class="line"></span><br><span class="line">        ↓ Vocabulary Lookup</span><br><span class="line"></span><br><span class="line">Token ID 序列：</span><br><span class="line">[1024, 2356, 781, 942]</span><br><span class="line"></span><br><span class="line">        ↓ Embedding Lookup</span><br><span class="line"></span><br><span class="line">Token Embedding：</span><br><span class="line">[</span><br><span class="line">  [0.12, -0.35, 0.81, ...],</span><br><span class="line">  [0.42,  0.16, 0.27, ...],</span><br><span class="line">  [-0.18, 0.63, 0.14, ...],</span><br><span class="line">  [0.35, -0.21, 0.92, ...]</span><br><span class="line">]</span><br><span class="line"></span><br><span class="line">        ↓</span><br><span class="line"></span><br><span class="line">Transformer 模型计算</span><br></pre></td></tr></table></figure>
+<p>在这个过程中，Token ID
+只是词表中的索引，而且它不存在数值大小上的语义关系，模型使用的是通过嵌入矩阵得到的向量表示，而不是
+Token ID，而且 Token Embedding 也没法等于 Token
+在具体上下文中的语义表示， 同一个 Token
+在嵌入层通常具有相同的初始向量，但经过注意力机制和多层 Transformer
+计算后，会根据上下文形成不同的隐藏状态，这个后面细说，因为这是大语言模型能够在不同语境下处理同一个词中不同含义的重要基础。</p>
+<p>Token 为什么是语言模型的基本单位？</p>
+<p>因为大语言模型本质上是在离散 Token
+序列上建立条件概率分布的模型。对于自回归语言模型，上面也提到了，其核心任务是根据已有的
+Token 序列，预测下一个 Token
+的条件概率分布。模型并不是直接预测下一个汉字、英文单词或者完整句子，而是预测词表中哪个
+Token 最可能出现在当前位置。</p>
+<p>而此时，由于模型词表是有限的，假设词表大小为
+V，那么每次预测都可以表示为对 V 个候选 Token
+的概率估计。模型从概率分布中选择一个 Token
+后，将其追加到当前序列，再继续预测下一个
+Token。这个过程不断重复，就构成了自回归文本生成。</p>
+<p>因此，Token 在大语言模型中同时具有三种重要意义：</p>
+<ul>
+<li><strong>输入表示单位</strong>：原始文本被处理为 Token
+序列，作为输入。</li>
+<li><strong>概率预测单位</strong>：模型输出的是词表中各个候选 Token
+的概率分布</li>
+<li><strong>序列长度计量单位</strong>：上下文窗口、输入输出长度以及推理资源消耗，都与
+Token 数量密切相关</li>
+</ul>
+<p>这就是 Token</p>
+<h3 id="分词带来的典型问题">分词带来的典型问题</h3>
+<p>前面我们已经知道，现代大语言模型通常使用 BPE、Unigram、WordPiece
+等子词分词算法，将原始文本转换为 Token
+序列。这种方式在词表规模和序列长度之间取得了较好的平衡，但同时也引入了一些问题。</p>
+<p><strong>这些问题的根源在于：Tokenizer
+主要按照预先学习的词表和切分规则处理文本，而不是根据当前语境实时进行语义分词。</strong></p>
+<p>说白了，可能把一段挺好的话，分词器就给切碎了，它的意思改变了</p>
+<p>因此，Token 的边界和单词边界、字符边界、语义边界，完全不是一回事</p>
+<p>首先，<strong>不同语言的 Token
+使用效率存在差异</strong>，影响主要体现在</p>
+<ul>
+<li>不同语言下，同样数量的信息可能占用不同长度的 Token 序列。</li>
+<li>在固定上下文窗口下，不同语言能够容纳的实际文本量可能不同。</li>
+</ul>
+<p>相同含义的文本，在不同语言下可能被切分成不同数量的
+Token。即使信息量相近，进入模型后的序列长度也未必相同。这是客观存在的。因为，模型词表里有没有把某些片段收为独立
+Token，不同语言在训练语料的分布情况，子词分词如何拆分低频片段等等问题，都会导致不同语言之间的
+Token
+使用效率。这也就是为什么一开始的大模型，使用英文回复会比使用小众宝藏语言回复来的好得多。</p>
+<p>对于 BPE、Unigram
+这类子词分词的关键逻辑是，训练语料中频繁出现的文本片段，更有机会被保留为独立
+Token。出现频率低的片段，通常需要进一步拆分成更小的
+Token。所以，<strong>词表覆盖率高的语言，同样内容可能用更少
+Token；覆盖率低的语言，可能需要更多 Token。</strong></p>
+<p>这也是因此，为什么，上下文窗口规定的是 Token 数量，<strong>128K Token
+的窗口，能装多少中文、多少英文、多少日文，取决于各语言被切分成多少
+Token。</strong></p>
+<p>但是吧，现代模型下，通常会针对不同语言优化词表，这个问题在现在越来越小了</p>
+<p>然后，<strong>Token 边界与自然语言的语义边界不一致</strong></p>
+<p>我们上面也说了，Tokenizer
+并不需要按照人类理解的词语边界进行切分，因为这种切分方式具有明显优势，即使遇到词表中不存在的完整单词，模型仍然可以利用已有的子词进行组合，从而处理大量未直接收录的词汇。</p>
+<p>但它也带来一个问题：<strong>某个语义完整的概念，可能需要由多个 Token
+共同表示。</strong></p>
+<p>例如一个低频的专业术语或者人物名称，被拆分为多个片段后，模型需要结合上下文及已学习的知识，识别这些片段共同对应的概念。</p>
+<p>一个词被拆开之后，模型就无法理解它了吗？很明显没有，Transformer
+的注意力机制能够建模不同 Token
+之间的关系，形成上下文相关的语义表示。</p>
+<p>但是，这还是会带来各种问题的，就离我们最近的，就是，低频术语、罕见名称等小众内容，模型回复不好，识别和生成更加不稳定。</p>
+<p>然后，<strong>Token
+不等于字符，而且数字切分不一定遵循数学结构，因此模型不擅长某些精确字符和计算操作</strong></p>
+<p>我们知道，模型看到的是 Token
+序列，而不是直接以字符为基本单位处理的字符串。因此，一个 Token
+可能对应多个字符，一个字符也可能涉及多个 Token。</p>
+<p>以英文单词 <code>strawberry</code> 为例，如果要求模型回答：</p>
+<blockquote>
+<p>strawberry 中有几个字母 r？</p>
+</blockquote>
+<p>这个问题对于传统程序来说非常简单，只需要逐字符遍历并计数即可。</p>
+<p>但对于语言模型来说，它需要根据已有的 Token
+表示和上下文信息推断字符组成，或者在生成过程中显式地拆解、检查字符。如果一个单词作为整体
+Token
+或少量子词出现，模型的基础表示通常非常不直观。因此，模型在字符计数、字母位置判断、字符串反转等任务中，可能表现得不如常规字符串处理程序稳定。</p>
+<p>对于中文、Emoji 和其他 Unicode
+文本，问题可能更复杂。因为一个用户可见字符不一定等于一个 Unicode
+码点，而一个 Unicode 码点在 UTF-8 中又可能由多个字节组成。</p>
+<p>而且数字也是 Tokenizer
+处理过程中比较特殊的一类数据。例如：123456789，在不同模型中，可能被切分为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[&quot;123&quot;, &quot;456&quot;, &quot;789&quot;]</span><br><span class="line">[&quot;12&quot;, &quot;345&quot;, &quot;678&quot;, &quot;9&quot;]</span><br><span class="line">[&quot;1&quot;, &quot;23&quot;, &quot;456&quot;, &quot;789&quot;]</span><br></pre></td></tr></table></figure>
+<p>所以说，Tokenization
+并不提供数学运算语义，它本身很难将这些数字解析成具有数学意义的整数对象，所以语言模型需要另外学习数值关系与计算过程，而现在这个一般是调用工具来处理。而且对于数字的处理，一个仅依靠语言模型参数和自回归生成的系统，需要通过学习到的计算规律来生成结果，难以保证每一步中间运算都是准确的。</p>
+<p>这也就是为什么，大模型在进行统计，计算，emoji
+表情理解上等等内容，存在很严重的问题，直到今天的大模型才能很好的处理这些内容。</p>
+<p>然后，<strong>代码与结构化数据对 Token 切分更加敏感</strong></p>
+<p>Tokenization 对编程语言、JSON、XML 和 SQL 等结构化文本，这种内容</p>
+<p>例如：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">final</span> String userName;</span><br></pre></td></tr></table></figure>
+<p>这里包含 Java 关键字、标识符、空格以及分隔符。Tokenizer
+可能将这些内容拆成多个 Token，而不会天然理解 Java
+的词法结构。这是很要命的。</p>
+<p>虽然，LLM
+可以通过训练学习代码结构，并生成符合语法的程序，这也就是为什么早期的大模型即使能够生成看起来合理的代码，输出通常很难符合目标语言的规则和目的的原因。</p>
+<p>这也是结构化输出约束（Structured Output）、JSON Schema
+校验、语法约束解码（Constrained
+Decoding）等技术的重要应用场景。这些机制并不是改变 Token 的定义，而是在
+Token
+生成过程中施加额外约束，或者在生成完成后进行校验，以提高输出的结构正确性。</p>
+<p>类似地，<strong>长文本分块可能破坏完整的语义上下文</strong></p>
+<p>在 RAG、文档分析和长文本处理场景中，Tokenization
+还会影响文本切分策略，为了把一份很长的文档送入向量模型或者大语言模型，通常需要按照一定长度将其拆分成多个
+Chunk。</p>
+<p>假设每个 Chunk 最多允许包含 500 个 Token，如果只是简单按照 Token
+数量进行截断，不难想象语义拆分会有多碎，因此，在实际 RAG
+系统中，通常需要综合使用各种切分策略，</p>
+<h3 id="token-和上下文为什么决定成本与效果">Token
+和上下文为什么决定成本与效果？</h3>
+<p>模型标注的 128K、200K 或 1M 等上下文窗口，指一次调用能够容纳的 Token
+上限。</p>
+<p>而且，多数供应商会分别计算输入、缓存输入和输出
+Token，推理模型还可能单列 reasoning tokens。</p>
+<p>窗口越大，单次可传入的文档和对话历史越多，但这部分容量还要分给系统提示词、工具定义和模型输出。而且大多数模型将输入与输出合并计算。这些内容共同构成模型的上下文。标称窗口减掉这些内容，剩下的才是业务数据实际可用的空间，也就是你的输出空间。</p>
+<figure>
+<img src="/posts/51601/llm-context-window.png" alt="上下文窗口（Context Window）= LLM 的「工作记忆」">
+<figcaption aria-hidden="true">上下文窗口（Context Window）= LLM
+的「工作记忆」</figcaption>
+</figure>
+<p>Token
+数量决定模型需要处理多少信息，上下文窗口决定这些信息能否被同时纳入模型计算，而模型对上下文的利用能力则进一步影响最终回答质量。那么，上下文越长越好？肯定不少，长上下文背后是存在计算约束的</p>
+<p>模型处理的 Token
+越多，通常意味着需要执行更多计算，并占用更多显存资源。对于采用
+Decoder-only Transformer
+架构的自回归语言模型，一次文本生成通常可以分为两个阶段</p>
+<ul>
+<li><strong>Prefill（预填充阶段）</strong>：模型对已有的输入 Token
+序列进行计算，建立上下文表示，并生成后续推理需要的 KV-Cache。</li>
+<li><strong>Decode（解码阶段）</strong>：模型基于已有上下文，每次生成一个新的
+Token，并逐步更新 KV-Cache。</li>
+</ul>
+<p>自注意力机制需要计算序列中不同 Token
+之间的关联。输入序列越长，需要处理的注意力关系就越多。这意味着，<strong>上下文越长，单个输出
+Token 所需处理的历史信息通常也越多。</strong></p>
+<p>而且，上下文窗口大，并不等于模型能够同等准确地利用窗口内的全部信息。上下文容量并不等于上下文利用能力。在长上下文研究中，一个典型现象是
+<em>Lost in the
+Middle</em>，即模型对位于长文本中间位置的信息，可能不如对开头或末尾信息的利用效果稳定。<strong>长上下文处理不仅是一个容量问题，也是信息检索、注意力分配和上下文理解的问题。</strong></p>
+<p>之前非常火爆的上下文工程（Context
+Engineering），核心内容不是尽可能填满上下文窗口，而是让有限的 Token
+承载更高价值的信息，通常需要通过检索过滤、状态摘要、重排序、外部记忆、按需加载、上下文压缩等等步骤。这些都是很有必要的。</p>
+<blockquote>
+<p>将需要长期保存的信息放入外部存储，将当前任务真正需要的信息放入模型上下文</p>
+</blockquote>
+<p>对于商业 LLM API，Token 通常也是主要计费单位。通常情况下，输出 Token
+往往比输入 Token 更贵</p>
+<p>因为，输入阶段可以利用 GPU
+对序列进行并行计算，而输出阶段具有自回归依赖，需要依次生成
+Token，通常更难充分利用大规模并行计算能力。</p>
+<p>Token 和上下文窗口分别从两个层面影响大语言模型：</p>
+<ul>
+<li><strong>在资源层面</strong>，Token 数量会影响注意力计算量、KV-Cache
+占用、推理延迟、服务并发能力以及 API 调用成本。</li>
+<li><strong>在能力层面</strong>，上下文窗口决定模型能够同时处理的信息范围，但实际回答效果还取决于上下文的相关性、信息密度以及模型的长上下文利用能力。</li>
+</ul>
+<p>所以说，从工程角度来看，Token
+管理主要围绕三个目标展开：控制成本、降低延迟以及提高上下文信息质量。</p>
+<h2 id="模型内部机制">模型内部机制</h2>
+<h3 id="词嵌入与位置编码">词嵌入与位置编码</h3>
+<p>在完成 Tokenization 后，模型已经得到一组 Token
+ID，我们都知道此时这些整数只是词表中的索引，本身并不包含可以直接用于神经网络计算的语义特征，需要进一步转换为向量。</p>
+<p>因此，在真正进入 Transformer Block
+那一堆堆循环之前，还需要解决两个问题：</p>
+<ol type="1">
+<li><strong>词嵌入（Token Embedding）</strong>：如何将离散的 Token
+转换为能够参与神经网络计算的连续向量，并让模型从中学习语言的语义特征？</li>
+<li><strong>位置编码（Positional Encoding）</strong>：如何让模型知道
+Token 在序列中的位置，以及不同 Token 之间的先后顺序和距离关系？</li>
+</ol>
+<p>它们是 Transformer 建立语言表示的基础</p>
+<h4 id="词嵌入如何让-token-具有可学习的语义表示">词嵌入：如何让 Token
+具有可学习的语义表示？</h4>
+<p><strong>为什么通过嵌入矩阵查到的一个向量，就能用来表示一个词的语义？这些向量中的数值又是从哪里来的？</strong></p>
+<p>首先，Embedding Layer
+这个嵌入层本质上是一个可训练的参数矩阵，是模型参数的一部分。</p>
+<p>设：</p>
+<ul>
+<li>词表大小为 V（vocabulary size）</li>
+<li>隐藏维度为 d（hidden dimension）</li>
+</ul>
+<p>则嵌入矩阵为： <span class="math display">\[
+E \in \mathbb&#123;R&#125;^&#123;V \times d&#125;
+\]</span> 也就是说，</p>
+<ul>
+<li>矩阵有 V 行、d 列；</li>
+<li><strong>每一行对应一个 Token 的初始向量表示</strong>；</li>
+<li>第 i 个 Token 的 Embedding 嵌入向量就是 E 的第 i 行。</li>
+</ul>
+<p>用公式表示 取第 ii 个 Token 的向量 ：(e_i = E_{i,:} ^{d})</p>
+<p>例如，假设某个简化模型的隐藏维度只有 4，那么不同 Token 的 Embedding
+可能是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Token       Embedding</span><br><span class="line">------------------------------------</span><br><span class="line">&quot;猫&quot;     [0.21, 0.75, -0.32, 0.48]</span><br><span class="line">&quot;狗&quot;     [0.19, 0.71, -0.28, 0.52]</span><br><span class="line">&quot;汽车&quot;   [-0.63, 0.12, 0.84, -0.16]</span><br></pre></td></tr></table></figure>
+<p>这里的数值只是例子，但可以发现，<code>猫</code> 和 <code>狗</code>
+的向量比较接近，而 <code>汽车</code> 的向量与它们存在较大差异。</p>
+<p>所以说，<strong>模型可以在连续的向量空间中学习词汇之间的关系和语义联系，每个
+Token 之间不是孤立的符号。</strong></p>
+<p>这些向量并不是人工编写的，不是 Tokenizer
+根据词义生成的，而是在模型训练过程中逐渐学习出来的。</p>
+<p>在模型预训练时，Embedding 矩阵通常会被初始化，然后与 Transformer
+的其他参数一起，通过反向传播和梯度优化不断更新。</p>
+<p>所以说，模型为了更准确地预测下一个
+Token，需要学习不同词汇在大量上下文中的使用规律。</p>
+<p>例如还是上文的例子，在大量类似语料中，<code>猫</code> 和
+<code>狗</code>
+经常出现在具有相似语法结构或语义关系的上下文里，用法类似，而
+<code>汽车</code>
+的使用环境有所不同。模型可以逐渐学习这些统计规律，并将它们反映到向量表示中。</p>
+<p>当然，Embedding
+的真实结构远比上述四维向量复杂。现代模型通常使用数千维的隐藏表示，而且向量的某一个维度一般不能单独解释。<strong>Embedding
+的关键不在于单个向量数值有什么含义，而在于整个向量空间中能够学习并表示什么样的特征和关系</strong></p>
+<p>那么，为什么有了 Embedding 嵌入向量，还需要 Transformer 模型？</p>
+<p>很明显，词嵌入有局限，Embedding 提供的是 Token
+的初始表示，而不是它在当前语境下的完整含义。</p>
+<p>例如经典案例：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">&quot;他在银行办理贷款。&quot;</span><br><span class="line">&quot;他坐在河岸边休息。&quot;</span><br></pre></td></tr></table></figure>
+<p>这里的“银行”和“河岸”本身不同，但如果考虑英文
+<code>bank</code>，它既可以表示金融机构，也可以表示河岸。虽然银行也可以休息</p>
+<p>这个例子要表达的含义是，对于同一个 Token ID，普通 Embedding
+查表得到的初始向量通常是相同的。但它在不同上下文中所表达的意义却可能完全不同。所以，Embedding
+本身无法独立完成完整的上下文理解。进入 Transformer 后，每个 Token
+的向量会通过自注意力机制与其他 Token
+进行信息交互，再经过前馈网络等结构处理，逐渐形成具有上下文信息的隐藏状态（Hidden
+State）。</p>
+<p>因此</p>
+<ul>
+<li>词嵌入：同一个 Token
+通常具有相同的初始向量，是模型学习得到的基础特征表示。</li>
+<li>上下文表示：经过 Transformer 计算后，Token
+的隐藏状态融合了上下文信息，因此同一个 Token
+在不同语境下可以具有不同的表示。</li>
+</ul>
+<p>词嵌入是起点，而后续的注意力机制和深层网络，才是模型形成复杂上下文表示的关键。</p>
+<h4 id="位置编码为什么-transformer-必须知道-token-的顺序">位置编码：为什么
+Transformer 必须知道 Token 的顺序？</h4>
+<p>词嵌入解决了 Token
+如何表示的问题，但还缺少一个重要信息：<strong>序列顺序。</strong></p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">&quot;猫追狗&quot;</span><br><span class="line">&quot;狗追猫&quot;</span><br></pre></td></tr></table></figure>
+<p>两句话包含相同的 Token，但顺序不同，语义也完全不同。如果只考虑 Token
+Embedding，那么相同 Token
+不管出现在什么位置，查表得到的初始向量都是一样的。</p>
+<p>普通自注意力计算是没有显式位置信息的，主要根据 Token
+的向量内容建立关联，并不能像 RNN
+那样通过顺序递推过程自然保留位置的信息，因此，Transformer
+需要一种机制，将 Token 的位置信息引入计算。这就是位置编码（Positional
+Encoding）。</p>
+<p>位置编码需要帮助模型识别两类重要关系：</p>
+<ul>
+<li><strong>绝对位置（Absolute Position）</strong>：一个 Token
+位于序列中的哪个位置，例如第 1、5、10 个位置。</li>
+<li><strong>相对位置（Relative Position）</strong>：两个 Token
+之间相隔多远、谁位于前面、谁位于后面。</li>
+</ul>
+<p>对于语言理解来说，相对位置尤其重要。例如，在一句很长的文本中，某个代词和它所指代的名词之间可能相隔多个
+Token。模型需要结合内容和位置关系，才能建立正确的关联。</p>
+<blockquote>
+<p>虽然提的有点早，但是需要注意，位置编码与因果掩码（Causal
+Mask）并不是同一个概念。</p>
+<p>位置编码负责提供顺序和距离信息，而因果掩码负责限制当前位置能够访问哪些
+Token。后面讲解自注意力机制时再详细讨论。</p>
+</blockquote>
+<p>Transformer
+的位置编码经历了不同的技术发展路线，比较有代表性的包括可学习位置编码、正弦余弦位置编码，以及现代
+LLM 广泛使用的旋转位置编码 RoPE。</p>
+<ul>
+<li><p><strong>可学习位置编码（Learned Positional
+Embedding）</strong></p>
+<p>它的实现思路和 Token Embedding
+比较类似。模型为不同的位置维护一组可训练的向量参数，例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Position 0 → [0.12, 0.35, ...]</span><br><span class="line">Position 1 → [0.42, 0.18, ...]</span><br><span class="line">Position 2 → [0.16, 0.73, ...]</span><br></pre></td></tr></table></figure>
+<p>对于位于第 (i) 个位置的 Token，将其 Token Embedding
+与位置向量相加：<span class="math inline">\(h_i=x_i+p_i\)</span>，其中：</p>
+<ul>
+<li><span class="math inline">\(x_i\)</span> 是 Token Embedding。</li>
+<li><span class="math inline">\(p_i\)</span> 是对应位置的位置向量。</li>
+<li><span class="math inline">\(h_i\)</span>
+是融合位置信息后的初始表示。</li>
+</ul>
+<p>这种方式实现简单，位置向量可以通过训练学习，但如果采用固定大小的位置嵌入表，就需要考虑超出已定义位置范围时如何处理。</p></li>
+<li><p><strong>正弦余弦位置编码（Sinusoidal Positional
+Encoding）</strong></p>
+<p>这是 2017 年原始 Transformer 论文《Attention Is All You
+Need》中采用的方法。</p>
+<p>它不需要为每个位置单独学习一个向量，而是使用不同频率的正弦和余弦函数，计算位置对应的编码。</p>
+<p>其经典形式为： <span class="math display">\[
+PE(pos,2i)=\sin\left(\frac&#123;pos&#125;&#123;10000^&#123;2i/d&#125;&#125;\right) \\
+PE(pos,2i+1)=\cos\left(\frac&#123;pos&#125;&#123;10000^&#123;2i/d&#125;&#125;\right)
+\]</span> 其中 <span class="math inline">\(pos\)</span>
+表示序列位置，<span class="math inline">\(i\)</span>
+表示向量中的维度索引，<span class="math inline">\(d\)</span>
+表示模型隐藏维度。</p>
+<p>抛开公式来说，大概就是，每个位置都会根据不同频率的周期函数生成一组独特的数值，使模型能够利用这些变化识别位置及位置之间的关系。</p>
+<p>这种方式的特点是位置编码由数学函数计算得到，不需要单独训练每个位置的参数。</p></li>
+<li><p><strong>旋转位置编码（Rotary Position
+Embedding，RoPE）</strong></p>
+<p>RoPE 是现代 Decoder-only LLM 中非常常见的位置编码方案。</p>
+<p>它与前面两种方式最大的区别是：<strong>RoPE 通常不是直接将位置向量加到
+Token Embedding 上，而是在注意力计算过程中，对 Query 和 Key
+向量进行与位置相关的旋转变换。</strong>这样可以让模型在计算不同 Token
+的注意力分数时，自然包含它们之间的相对位置关系。位置信息在<strong>算注意力分数那一步</strong>才体现。</p></li>
+</ul>
+<h4 id="rope">RoPE</h4>
+<p>RoPE 的基本思路，就是让不同位置的向量按照不同角度进行旋转。</p>
+<p>注意力里每个 Token 会产生三个向量：</p>
+<ul>
+<li><strong>Query（Q）</strong>：我在找什么</li>
+<li><strong>Key（K）</strong>：我能提供什么</li>
+<li><strong>Value（V）</strong>：我实际的内容</li>
+</ul>
+<p>注意力分数靠 <strong>Q 和 K 的点积</strong>算出来： 分数 = Q · K</p>
+<p>RoPE 的做法是：根据 Token 的位置，把 Q 和 K
+向量<strong>旋转一个角度</strong>，再算点积。位置越靠后，旋转角度越大。</p>
+<p>于是，Q 转一个角度，K 转一个角度，点积结果自然带上了 两者位置差
+的信息，<strong>两个经过不同角度旋转的向量，在计算点积时，其位置关系能够体现为旋转角度之差。</strong></p>
+<p>为什么这样就能包含相对位置呢？</p>
+<p>因为，<strong>两个向量都旋转后，点积只取决于它们旋转角度的差</strong></p>
+<p>用公式就是，<span class="math inline">\(\langle R(\theta_i) q_i,\
+R(\theta_j) k_j \rangle\)</span>，其中 <span class="math inline">\(R(\theta)\)</span> 是旋转矩阵，<span class="math inline">\(\theta_i\)</span>和<span class="math inline">\(\theta_j\)</span> 由位置决定。</p>
+<p>旋转有个性质：<span class="math inline">\(R(\theta_i)^&#123;\top&#125;
+R(\theta_j) = R(\theta_j - \theta_i)\)</span></p>
+<p>所以点积变成：<span class="math inline">\(q_i^&#123;\top&#125; R(\theta_j -
+\theta_i) k_j\)</span></p>
+<p>看出来了吗？结果只依赖 <span class="math inline">\(\theta_i-\theta_j\)</span>，也就是两个 Token
+的位置差，而不是各自的绝对位置。这就自然包含相对位置关系了</p>
+<p>实际模型中的 Query Key Value 并不是二维向量，因此 RoPE
+会将参与旋转的维度按二维子空间分组，并使用不同频率进行旋转。最后，RoPE
+使模型能够在不同维度上表达不同尺度的位置变化。</p>
+<p>其主要优势在于：</p>
+<ul>
+<li><strong>自然引入相对位置信息</strong>：注意力分数能够体现 Token
+之间的位置差。</li>
+<li><strong>不需要独立学习每个位置的向量</strong>：旋转角度由位置和预设频率计算得到。</li>
+<li><strong>适合自回归推理</strong>：能够结合位置索引和 KV-Cache
+处理不断增长的序列。</li>
+<li><strong>具有较好的长上下文扩展基础</strong>：可以结合位置插值、频率缩放等方法扩展模型支持的上下文长度。</li>
+</ul>
+<h4 id="词嵌入和位置编码在-transformer-中如何配合">词嵌入和位置编码在
+Transformer 中如何配合</h4>
+<p>对于采用传统加性位置编码的
+Transformer，输入处理过程可以表示为：：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">Token ID 序列</span><br><span class="line">      │</span><br><span class="line">      ▼</span><br><span class="line">Token Embedding</span><br><span class="line">      │</span><br><span class="line">      ├───────────────┐</span><br><span class="line">      │               │</span><br><span class="line">      ▼               ▼</span><br><span class="line">Token 向量         位置编码向量</span><br><span class="line">      │               │</span><br><span class="line">      └───────┬───────┘</span><br><span class="line">              ▼</span><br><span class="line">          向量相加</span><br><span class="line">              │</span><br><span class="line">              ▼</span><br><span class="line">       Transformer Block</span><br></pre></td></tr></table></figure>
+<p>而对于使用 RoPE 的现代 Decoder-only Transformer，更典型的流程是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">Token ID 序列</span><br><span class="line">      │</span><br><span class="line">      ▼</span><br><span class="line">Token Embedding</span><br><span class="line">      │</span><br><span class="line">      ▼</span><br><span class="line">初始隐藏状态</span><br><span class="line">      │</span><br><span class="line">      ▼</span><br><span class="line">Transformer Block</span><br><span class="line">      │</span><br><span class="line">      ├── Q 投影 ── RoPE ──┐</span><br><span class="line">      │                    │</span><br><span class="line">      ├── K 投影 ── RoPE ──┤</span><br><span class="line">      │                    ▼</span><br><span class="line">      │                Attention</span><br><span class="line">      └── V 投影 ──────────┘</span><br><span class="line">                            │</span><br><span class="line">                            ▼</span><br><span class="line">                      后续网络计算</span><br></pre></td></tr></table></figure>
+<p>这里的 Q、K、V
+是通过可学习的线性投影从当前隐藏状态中得到的，后续会在自注意力章节详细解释。</p>
+<p>因此，在采用 RoPE
+的模型中，位置编码并不是简单地在输入端执行一次向量相加，而是通常在每一层注意力计算中作用于
+Q 和 K。</p>
+<p>需要特别注意的是，Embedding
+与位置编码共同影响模型的表示，但它们并不能直接完成上下文理解，还少了不少内容呢</p>
+<p><strong>Embedding 嵌入向量提供 Token
+的初始内容特征，位置编码使模型能够利用序列中的位置和距离信息，而
+Transformer 的注意力机制则在这些基础上建立 Token
+之间的上下文关系。</strong></p>
+<ul>
+<li><strong>词嵌入（Embedding）</strong>
+将离散符号转换为可训练的连续向量，使模型能够在向量空间中学习语言的统计规律和语义特征，但初始
+Embedding 本身不具备完整的上下文理解能力。</li>
+<li><strong>位置编码（Positional Encoding）</strong>
+将序列的顺序和距离关系引入模型计算，使 Transformer 能够区分相同 Token
+在不同位置所形成的不同语言结构。</li>
+</ul>
+<p>理解了这两个机制，剩下的内容就可以深入研究，包括 Transformer
+究竟如何通过 Q、K、V 和注意力权重，让不同 Token
+之间交换信息，并逐步形成上下文相关的语义表示的。</p>
+<h3 id="自注意力机制">自注意力机制</h3>
+<h4 id="自注意力为什么能够形成上下文表示">自注意力为什么能够形成上下文表示</h4>
+<p>自注意力机制（Self-Attention）是 Transformer
+最核心的计算机制之一，其主要作用是：<strong>让序列中的每个 Token
+根据当前上下文，动态地从其他 Token
+中提取相关信息，并更新自身的向量表示。</strong></p>
+<p>前面我们讲过，词嵌入向量只能提供 Token
+的初始表示，而无法直接确定它在某个具体上下文中的含义。那么，自注意力机制就是解决这个问题的关键。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">二狗  追逐  苺氷</span><br></pre></td></tr></table></figure>
+<p>对于人类来说，很容易理解“二狗”是动作的发出者，“苺氷”是动作的对象。</p>
+<p>但对于模型而言，这些 Token
+最初变成了各自独立的向量。但是要理解它们之间的关系，就需要让不同位置的信息进行交互。只有向量是说明不了更多内容的</p>
+<p>自注意力机制能够让“追逐”这个位置，结合“苺氷”等相关信息，也能够让“苺氷”这个位置，参考前面出现的“二狗”和“追逐”，从而逐渐形成包含上下文关系的表示。而这里的实现并不是直接将几个
+Token 的向量相加，是通过一套可学习的计算过程，决定不同 Token
+的信息应该如何参与当前位置的表示更新。</p>
+<p>然后，我们从整个模型的角度理解注意力机制，自注意力的计算过程，其实就是一套可以通过训练学习的信息匹配与聚合机制：</p>
+<ul>
+<li>Q、K、V 的投影矩阵是可训练参数。</li>
+<li>注意力分数决定不同位置之间的匹配关系。</li>
+<li>Softmax 将匹配分数转换为信息聚合权重。</li>
+<li>Value 加权求和形成融合上下文信息的新向量。</li>
+</ul>
+<p>这都是我们下面要说的内容</p>
+<p>要记住，<strong>模型并不是通过人工定义的规则，事先知道哪些 Token
+应该互相关注</strong>，而是在训练过程中，通过不断优化预测目标，逐渐学习哪些特征关系有利于完成语言建模任务。不过，单次注意力计算得到的只是一个聚合后的特征向量。实际
+Transformer
+还会结合输出投影、残差连接、归一化以及前馈网络等结构，对这些信息进行进一步处理，这都是更下面再说的了，此时，当多个
+Transformer Block 不断堆叠时，后续层接收到的已经不再是原始
+Embedding，而是前面各层处理后的隐藏状态。因此，同一个 Token
+可以在不同层中不断融合、加工上下文信息，逐渐形成更加复杂的特征表示。</p>
+<h4 id="qkv-是怎样产生的">Q、K、V 是怎样产生的？</h4>
+<p>前面在介绍 RoPE 时，我们已经简单了解了 Q、K、V
+分别代表什么，在这里说说它们是如何得到的。首先，Q、K、V 并不是原始 Token
+向量的三个固定部分，也不是通过人工规则划分出来的，它们是对同一个输入 X
+做线性投影得到的：</p>
+<p>假设当前 Transformer 层接收到的隐藏状态矩阵为： <span class="math display">\[
+X\in\mathbb&#123;R&#125;^&#123;n\times d_&#123;\mathrm&#123;model&#125;&#125;&#125;
+\]</span> 其中，<span class="math inline">\(n\)</span>
+表示序列长度（有多少个 Token），<span class="math inline">\(d_&#123;\mathrm&#123;model&#125;&#125;\)</span> 表示隐藏维度每个 Token
+的向量有多少维）。</p>
+<p>自注意力机制首先通过三个不同的可学习权重矩阵，对输入进行线性投影</p>
+<ul>
+<li><span class="math inline">\(Q=XW_Q\)</span>，<span class="math inline">\(K=XW_K\)</span>，<span class="math inline">\(V=XW_V\)</span></li>
+</ul>
+<p>其中，<span class="math inline">\(W_Q\)</span>、<span class="math inline">\(W_K\)</span>、<span class="math inline">\(W_V\)</span>
+是在模型训练过程中学习得到的参数。</p>
+<p>对于单个注意力头，可以将它们的形状表示为 <span class="math display">\[
+W_Q,W_K\in\mathbb&#123;R&#125;^&#123;d_&#123;\mathrm&#123;model&#125;&#125;\times d_k&#125;  \\
+W_V\in\mathbb&#123;R&#125;^&#123;d_&#123;\mathrm&#123;model&#125;&#125;\times d_v&#125;
+\]</span> 所以投影后：(Q ^{n d_k})，(K ^{n d_k})，(V ^{n d_v})</p>
+<p>因此得到：</p>
+<ul>
+<li><strong>Query（Q）</strong>：当前位置希望从上下文中获取什么信息。也就是，我在找什么</li>
+<li><strong>Key（K）</strong>：当前位置可以通过哪些特征与其他位置进行匹配。也就是，我有什么内容能被匹配</li>
+<li><strong>Value（V）</strong>：当前位置能够向其他位置提供哪些特征信息。也就是，我实际能提供什么内容</li>
+</ul>
+<p>设计三组不同的向量的原因是，寻找信息和提供信息，本来就是两个不同的计算任务。</p>
+<p>在数据库中，我们可能通过某个索引字段查找记录，但真正需要读取的内容并不一定就是索引字段本身。</p>
+<p>自注意力机制采用了类似的思路，<strong>Q 和 K 决定从哪里获取信息，V
+决定获取什么信息。</strong>Q 和 K
+负责匹配，算注意力分数，决定每个位置该关注谁，V
+负责内容传递，被关注的位置把什么信息传过来。</p>
+<p>用公式表达注意力： <span class="math display">\[
+\text&#123;Attention&#125;(Q, K, V) = \text&#123;softmax&#125;\left(\frac&#123;Q
+K^&#123;\top&#125;&#125;&#123;\sqrt&#123;d_k&#125;&#125;\right) V
+\]</span> 通过这种分离，模型能够学习更加灵活的 Token
+关系，而不必使用同一套特征同时完成匹配和内容传递。分开后，怎么匹配 和
+传递什么内容，被分离了，那么，三组参数各自优化，表达更灵活。</p>
+<h4 id="注意力分数">注意力分数</h4>
+<p>注意力分数决定模型如何判断应该关注哪些 Token</p>
+<p>因此，得到 Q、K、V 后，第一步是计算注意力分数</p>
+<p>对于序列中第 (i) 个 Token，使用它的 Query 与其他 Token 的 Key
+计算点积： <span class="math display">\[
+s_&#123;ij&#125;=q_i\cdot k_j
+\]</span> 其中：</p>
+<ul>
+<li>(q_i)：第 (i) 个 Token 的 Query。</li>
+<li>(k_j)：第 (j) 个 Token 的 Key。</li>
+<li>(s_{ij})：位置 (i) 对位置 (j) 的原始匹配分数。</li>
+</ul>
+<p>点积在这里可以理解为一种向量匹配操作，因为当 Query 与 Key
+在向量空间中具有较强的匹配关系时，计算结果可能更大。</p>
+<p>例如，对于：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">位置 1：小猫</span><br><span class="line">位置 2：追逐</span><br><span class="line">位置 3：小球</span><br></pre></td></tr></table></figure>
+<p>假设我们正在计算位置 3，也就是“小球”的新表示。</p>
+<p>模型会使用“小球”对应的 Query，分别与各个位置的 Key 进行计算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Query(&quot;小球&quot;)</span><br><span class="line">      │</span><br><span class="line">      ├── Key(&quot;小猫&quot;)  → Score 1</span><br><span class="line">      │</span><br><span class="line">      ├── Key(&quot;追逐&quot;)  → Score 2</span><br><span class="line">      │</span><br><span class="line">      └── Key(&quot;小球&quot;)  → Score 3</span><br></pre></td></tr></table></figure>
+<p>这样便得到三个分数，用来描述当前 Query 与不同 Key 的匹配程度。</p>
+<p>首先，注意力分数不是人为定义的语义相似度，也不是简单判断两个词的意思是否接近。因为
+Q、K
+来自模型训练得到的投影参数，所以说，这个特征的匹配是站在模型视角的，是模型通过<span class="math inline">\(W_Q\)</span>、<span class="math inline">\(W_K\)</span>学出来的一套匹配信号，它反映的是模型为降低预测损失而学到的关系，可能对应句法、指代、共现、位置等多种模式，但不保证可解释为人类可命名的语义关系，不同注意力头可以学到不同类型的匹配关系，具有不同形式。</p>
+<p>也就是说，<strong>注意力分数是模型训练学出来的匹配信号，不是人定义的语义相似度；不同头可学到不同匹配模式，但不保证可解释。</strong></p>
+<p>其次，<strong>注意力关系具有方向性</strong>，这个就很好理解了</p>
+<p>位置 (i) 对位置 (j) 的注意力分数，与位置 (j) 对位置 (i)
+的注意力分数不一定相同。</p>
+<p>因为两次计算使用的 Query 和 Key
+是不同的，这使模型能够学习非对称的上下文关系，而不只是判断两个 Token
+是否相似。</p>
+<h4 id="注意力权重">注意力权重</h4>
+<p>实际 Transformer 不会直接使用普通点积，而是采用缩放点积注意力。 <span class="math display">\[
+s_&#123;ij&#125;=\frac&#123;q_i\cdot k_j&#125;&#123;\sqrt&#123;d_k&#125;&#125;
+\]</span></p>
+<ul>
+<li>这里的 (d_k) 是 Query 和 Key 的向量维度。</li>
+</ul>
+<p>那么，为什么要对注意力分数进行缩放呢？也就是说，为什么要除以 ()？</p>
+<p>这个其实就没那么复杂了，因为随着向量维度增加，点积结果的数值幅度可能越来越大，如果未经缩放就直接送入
+Softmax，可能使输出的概率分布过度集中。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Softmax([2, 1, 0])</span><br><span class="line">≈ [0.665, 0.245, 0.090]</span><br><span class="line"></span><br><span class="line">Softmax([20, 10, 0])</span><br><span class="line">≈ [0.99995, 0.00005, 0.00000]</span><br></pre></td></tr></table></figure>
+<p>可以看到，当分数之间的差距变得很大时，Softmax
+的输出会越来越接近极端分布。这可能导致梯度变小，影响模型训练的稳定性。因此，Transformer
+使用 () 对点积进行缩放，控制注意力分数的数值尺度。</p>
+<blockquote>
+<p>从统计学来说，如果 Q、K
+的各维分量具有相近的方差并满足一定的独立性假设，点积的方差会随着维度
+(d_k) 增大。除以 ()，能够使分数保持在更合适的尺度。</p>
+</blockquote>
+<p>经过缩放后，我们得到的是一组原始注意力分数，但它们还不能直接作为各个
+Token 的信息贡献比例</p>
+<p>因此，需要通过 Softmax 归一化，将这些分数转换为注意力权重</p>
+<p>对于当前位置 (i)，其对位置 (j) 的注意力权重 <span class="math inline">\(\alpha_&#123;ij&#125;\)</span> 为： <span class="math display">\[
+\alpha_&#123;ij&#125; =
+\frac&#123;\exp(s_&#123;ij&#125;)&#125;
+&#123;\sum_&#123;t&#125;\exp(s_&#123;it&#125;)&#125;
+\]</span> <strong>权重越大，该位置的 Value
+在输出里占的比重越大。</strong>这样，每个权重都位于 0 到 1
+之间，并且当前位置能够关注的所有 Token 的注意力权重之和为 1。</p>
+<p>例如，假设“苺氷”对三个位置计算出的注意力权重如下：</p>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th style="text-align: right;">注意力权重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>二狗</td>
+<td style="text-align: right;">0.40</td>
+</tr>
+<tr>
+<td>追逐</td>
+<td style="text-align: right;">0.35</td>
+</tr>
+<tr>
+<td>苺氷</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+</tbody>
+</table>
+<p>所以“苺氷”的新表示是： <span class="math display">\[
+o_&#123;\text&#123;苺氷&#125;&#125; = 0.40\, v_&#123;\text&#123;二狗&#125;&#125; + 0.35\, v_&#123;\text&#123;追逐&#125;&#125; +
+0.25\, v_&#123;\text&#123;苺氷&#125;&#125;
+\]</span>
+从这个结果可以看到，“苺氷”在更新自身表示时，可以更多地参考“二狗”和“追逐”所提供的特征信息。</p>
+<p><strong>注意力机制中的 Softmax，是对序列中可访问的 Token
+位置进行归一化，而不是对整个词表进行概率预测。</strong></p>
+<p>我们前面介绍模型输出层时，也提到过
+Softmax。但二者的作用完全不同：</p>
+<ul>
+<li>注意力中的
+Softmax：决定当前位置如何分配对其他位置的注意力权重。</li>
+<li>模型输出层中的 Softmax：将词表上的 Logits 转换为下一个 Token
+的概率分布。这个后面会细说</li>
+</ul>
+<p>因此，注意力权重并不表示某个 Token
+是正确答案的概率，而是当前注意力计算中的信息聚合系数。</p>
+<h4 id="value-加权求和">Value 加权求和</h4>
+<p>到这里，我们已经知道了如何计算各个 Token 的注意力权重。</p>
+<p>接下来才是自注意力机制真正完成信息聚合的地方。</p>
+<p>对于当前位置 <span class="math inline">\(i\)</span>，使用刚刚得到的注意力权重，对各个位置的
+Value 进行加权求和： <span class="math display">\[
+z_i=\sum_j\alpha_&#123;ij&#125;v_j
+\]</span> 其中：</p>
+<ul>
+<li>(_{ij})：当前位置 (i) 对位置 (j) 的注意力权重。</li>
+<li>(v_j)：位置 (j) 对应的 Value 向量。</li>
+<li>(z_i)：当前位置经过注意力聚合后的输出向量</li>
+</ul>
+<p>例如，我们假设三个位置的 Value 为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">V(&quot;二狗&quot;) = [1, 0]</span><br><span class="line">V(&quot;追逐&quot;) = [0, 2]</span><br><span class="line">V(&quot;苺氷&quot;) = [1, 1]</span><br></pre></td></tr></table></figure>
+<p>而“苺氷”对它们的注意力权重分别为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">[0.40, 0.35, 0.25]</span><br></pre></td></tr></table></figure>
+<p>那么“苺氷”的注意力输出就是：<span class="math inline">\(z_3 =
+0.40[1,0]+0.35[0,2]+0.25[1,1] = [0.65,0.95]\)</span></p>
+<p>这个新向量不再只是“苺氷”自身的特征，而是融合了其他位置 Value
+信息的计算结果。这就是自注意力机制最核心的能力：<strong>让一个 Token
+的表示，不再只依赖自身，而是根据当前上下文动态地融合其他 Token
+的特征。</strong></p>
+<p>而且，这种注意力权重并不是固定的。</p>
+<p>同一个 Token 出现在不同句子中时，由于输入上下文不同，其 Query、Key
+和对应的注意力权重也可能发生变化。</p>
+<p>例如，<code>bank</code>
+在金融语境和河流语境中，可以通过不同的注意力模式聚合不同的上下文信息，进一步形成具有不同语义特征的隐藏状态。</p>
+<p>所以说，Transformer
+能够处理一词多义、语法关联、指代关系等语言现象，很大程度上依赖这种动态的上下文信息交互机制。</p>
+<h4 id="自注意力过程">自注意力过程</h4>
+<p>上面的过程是从单个 Token 的角度理解的，但在实际 Transformer 中，GPU
+并不是依次遍历每个 Token，再逐个计算注意力。</p>
+<p>对于整个序列，可以使用矩阵运算一次性计算所有位置的注意力分数和聚合结果。</p>
+<p>首先，计算 Q、K、V： <span class="math display">\[
+Q=XW_Q,\quad K=XW_K,\quad V=XW_V
+\]</span> 然后计算注意力分数矩阵： <span class="math display">\[
+S=\frac&#123;QK^T&#125;&#123;\sqrt&#123;d_k&#125;&#125;
+\]</span> 假设序列长度为 (n)，那么： <span class="math display">\[
+QK^T\in\mathbb&#123;R&#125;^&#123;n\times n&#125;
+\]</span> 也就是说，<strong>对于长度为 n 的序列，标准全注意力会形成一个
+n×n 的注意力分数矩阵。</strong></p>
+<p>这对于线代好的人很好理解，无非就是把一个个计算转换为一个多维矩阵上的操作</p>
+<p>对于我们上面的例子，这个矩阵可以直观理解为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">                   Key</span><br><span class="line">           二狗    追逐  苺氷</span><br><span class="line">          ┌────────────────────┐</span><br><span class="line">Query 二狗│ s11   s12   s13    │</span><br><span class="line">      追逐│ s21   s22   s23    │</span><br><span class="line">      苺氷│ s31   s32   s33    │</span><br><span class="line">          └────────────────────┘</span><br></pre></td></tr></table></figure>
+<p>矩阵的每一行，表示某个 Query 对不同 Key 的匹配分数。</p>
+<p>随后，对每一行执行 Softmax，得到注意力权重矩阵： <span class="math display">\[
+A=\operatorname&#123;softmax&#125;(S)
+\]</span> 最后，通过矩阵乘法完成 Value 的加权聚合： <span class="math display">\[
+Z=AV
+\]</span> 将这些步骤合并，就得到 Transformer 中最经典的注意力计算公式：
+<span class="math display">\[
+\operatorname&#123;softmax&#125;
+\left(
+\frac&#123;QK^T&#125;&#123;\sqrt&#123;d_k&#125;&#125;
+\right)V
+\]</span> 这就是 Scaled Dot-Product Attention 的完整数学表达式。也就是
+Scaled 自注意力 公式</p>
+<p>对于我们正在研究的自注意力机制，Q、K、V
+都来自同一份输入序列，因此称为 Self-Attention，自注意力</p>
+<p>如果 Q 来自一个序列，而 K、V
+来自另外一个序列，那么对应的通常就是交叉注意力（Cross-Attention）。不过现代主流
+Decoder-only LLM 的基础结构主要使用自注意力机制。</p>
+<p>而且你认为这计算就完了吗？实际上对于实际的自回归
+LLM，还需要通过因果掩码限制当前位置能够访问的
+Token，避免在预测过程中读取未来信息。具体的 Mask
+掩码计算方式，放到下一节「多头注意力与因果掩码」中进一步讨论。</p>
+<h3 id="多头注意力与因果掩码">多头注意力与因果掩码</h3>
+<p>为什么 Transformer 需要同时执行多组注意力计算，而不是只使用一组
+Q、K、V？以及，自回归模型如何保证每个位置只能读取自己和之前的
+Token，同时又能并行训练？</p>
+<p>总之，问题很多是正常的。。。。。这里就提一下多头注意力。因为实际的
+Transformer 并不只使用一组 Q、K、V，而是通常采用多头注意力
+MHA，因为语言中的关系显然非常复杂，同时，对于我们研究的 Decoder-only
+自回归语言模型，还需要通过因果掩码（Causal Mask）限制每个 Token
+能够访问的信息范围。</p>
+<p>这两个机制解决的是不同的问题：</p>
+<ul>
+<li><strong>多头注意力</strong>：让模型能够在不同的特征子空间中，并行学习不同类型的
+Token 关联。</li>
+<li><strong>因果掩码</strong>：限制注意力的信息流动方向，保证当前位置不能使用后续
+Token 的信息。</li>
+</ul>
+<h4 id="多头注意力">多头注意力</h4>
+<p>对于多头注意力，为什么需要？例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">二狗因为天气太热，所以打开了空调。</span><br></pre></td></tr></table></figure>
+<p>对于这句话，模型可能需要同时处理不同类型的关联：</p>
+<ul>
+<li>“二狗”和“打开”之间的动作执行关系。</li>
+<li>“天气太热”和“打开空调”之间的因果关系。</li>
+<li>“空调”和“打开”之间的动作对象关系。</li>
+<li>不同 Token 之间的位置和语法依赖关系。</li>
+</ul>
+<p>之前中，我们使用单个注意力头，所有关系都需要由同一组 QKV
+参数和同一套注意力权重进行建模。那么，在上述复杂语言情况下，让模型使用多套不同的参数，分别从不同的特征空间中计算注意力，是很有必要的。这就是多头注意力的核心思路。</p>
+<p><strong>MHA
+不是简单地重复执行多次相同的注意力计算，而是让多个注意力头使用各自的参数投影，在不同的特征子空间中并行计算，再将结果融合起来。</strong></p>
+<p>因为不同注意力头具有不同的投影参数，所以它们可以学习不同的匹配模式。例如某些头可能更关注局部语法关系，某些头可能更关注长距离关联。当然，这些分工也不是人工规定的。。。很神奇吧，大模型</p>
+<p>多头注意力的计算过程：</p>
+<ul>
+<li>假设输入的隐藏状态为 <span class="math display">\[
+X\in\mathbb&#123;R&#125;^&#123;n\times d_&#123;\mathrm&#123;model&#125;&#125;&#125;
+\]</span> 前面单头注意力通过三组参数计算
+Q、K、V。而在多头注意力中，假设存在 <span class="math inline">\(h\)</span> 个 Attention
+Head，那么每个注意力头都有自己的投影参数： <span class="math display">\[
+Q_i=XW_Q^&#123;(i)&#125;,\quad
+K_i=XW_K^&#123;(i)&#125;,\quad
+V_i=XW_V^&#123;(i)&#125;
+\]</span> 其中 <span class="math inline">\(i\)</span>
+表示第几个注意力头。每个头独立完成一次注意力计算： <span class="math display">\[
+head_i=\operatorname&#123;Attention&#125;(Q_i,K_i,V_i)
+\]</span> 也就是说，<strong>多头注意力相当于让同一份输入
+X，经过多组不同的参数投影，得到多组
+QKV，然后分别进行注意力计算。</strong></li>
+</ul>
+<p>例如，假设某个模型具有，隐藏维度 <span class="math inline">\(d_&#123;\mathrm&#123;model&#125;&#125;=4096\)</span>，注意力头数量
+<span class="math inline">\(h=32\)</span>，在经典 MHA
+的均匀维度设计中，每个头的维度可以是：<span class="math inline">\(d_k=d_v=\frac&#123;4096&#125;&#123;32&#125;=128\)</span></p>
+<p>于是，每个注意力头在 128
+维的特征空间中进行注意力计算，而不是让每个头都使用完整的 4096 维。</p>
+<p>这里也解释了一个容易产生的疑问：<strong>多头注意力是不是意味着头数增加多少倍，计算量就增加多少倍？</strong>只能说并不是</p>
+<p>那么，多个注意力头的结果如何合并，现在每个 Head
+都已经独立完成了注意力计算，但模型最终需要的是一个统一的隐藏状态表示。</p>
+<p>所以，MHA 还有两个重要操作：<strong>Concat（拼接）与 Output
+Projection（输出投影）</strong>。</p>
+<ul>
+<li><p>首先，将所有头的输出沿特征维度拼接： <span class="math display">\[
+H=\operatorname&#123;Concat&#125;(head_1,head_2,\ldots,head_h)
+\]</span></p></li>
+<li><p>然后，通过一个可训练的输出投影矩阵 <span class="math inline">\(W_O\)</span>，将多头结果重新映射到模型的隐藏维度：
+<span class="math display">\[
+\operatorname&#123;MultiHead&#125;(X)=HW_O
+\]</span></p></li>
+</ul>
+<p>因此，经典 MHA 的完整公式可以写成 <span class="math display">\[
+\begin&#123;aligned&#125;
+head_i&amp;=\operatorname&#123;Attention&#125;(XW_Q^&#123;(i)&#125;,XW_K^&#123;(i)&#125;,XW_V^&#123;(i)&#125;)\
+\operatorname&#123;MultiHead&#125;(X)
+&amp;=\operatorname&#123;Concat&#125;(head_1,\ldots,head_h)W_O
+\end&#123;aligned&#125;
+\]</span> 其计算流程大致如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">         输入隐藏状态 X</span><br><span class="line">               │</span><br><span class="line">   ┌───────────┼───────────┐</span><br><span class="line">   ▼           ▼           ▼</span><br><span class="line"> Head 1      Head 2      Head N</span><br><span class="line">   │           │           │</span><br><span class="line">Q1 K1 V1    Q2 K2 V2    QN KN VN</span><br><span class="line">   │           │           │</span><br><span class="line">   ▼           ▼           ▼</span><br><span class="line">Attention   Attention   Attention</span><br><span class="line">   │           │           │</span><br><span class="line">   └───────────┼───────────┘</span><br><span class="line">               ▼</span><br><span class="line">         Concat 拼接</span><br><span class="line">               │</span><br><span class="line">               ▼</span><br><span class="line">         输出投影 W_O</span><br><span class="line">               │</span><br><span class="line">               ▼</span><br><span class="line">         MHA 最终输出</span><br></pre></td></tr></table></figure>
+<p>这里的 <span class="math inline">\(W_O\)</span>
+同样是模型训练得到的参数，它并不是简单地对各个 Head
+求平均，而是将不同头的特征重新进行线性组合。</p>
+<p><strong>所以，多头注意力的本质，是使用多套独立的特征匹配机制提取上下文信息，再通过输出投影，将这些信息融合为统一的隐藏状态表示。</strong></p>
+<blockquote>
+<p>最后补充一点实际大模型架构中的技术发展</p>
+<p>经典 MHA 虽然具有较好的表达能力，但每个 Attention Head 都有独立的
+K、V 表示。在推理过程中，这些 K/V 通常需要被缓存起来，因此会带来较大的
+KV-Cache 存储开销。</p>
+<p>为了提高推理效率，现代 LLM 还采用了 MQA、GQA 等变体。</p>
+<table>
+<colgroup>
+<col style="width: 32%">
+<col style="width: 33%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr>
+<th>注意力结构</th>
+<th>Q Head 与 KV Head 的关系</th>
+<th>主要特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MHA（Multi-Head Attention）</td>
+<td>每个 Q Head 对应独立的 K/V Head</td>
+<td>经典多头注意力</td>
+</tr>
+<tr>
+<td>MQA（Multi-Query Attention）</td>
+<td>所有 Q Head 共享一组 K/V Head</td>
+<td>显著降低 KV-Cache 占用</td>
+</tr>
+<tr>
+<td>GQA（Grouped-Query Attention）</td>
+<td>多个 Q Head 分组共享 K/V Head</td>
+<td>在表达能力与推理效率之间取得平衡</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<p><strong>MHA 决定模型如何从不同特征空间提取信息</strong></p>
+<h4 id="因果掩码">因果掩码</h4>
+<p>前面介绍自注意力时，我们使用 <span class="math inline">\(QK^T\)</span>
+计算整个序列的注意力分数。这意味着，在没有其他限制的情况下，每个位置都可以对序列中的其他位置计算注意力。</p>
+<p>但对于 Decoder-only
+自回归语言模型，这会产生一个严重问题：<strong>在预测下一个 Token
+时，模型不能提前读取未来的 Token。</strong></p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">位置 1：二狗</span><br><span class="line">位置 2：追逐</span><br><span class="line">位置 3：苺氷</span><br></pre></td></tr></table></figure>
+<p>当模型处理位置 2
+的“追逐”时，只能访问“二狗”和“追逐”自身，不能提前获取位置 3
+的“苺氷”。</p>
+<p>而在处理位置 3 的“苺氷”时，就可以访问前面所有的 Token。</p>
+<p>因此，在因果语言模型中，不同位置能够访问的上下文范围是不同的：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">位置 1：二狗</span><br><span class="line">        可以访问：二狗</span><br><span class="line"></span><br><span class="line">位置 2：追逐</span><br><span class="line">        可以访问：二狗、追逐</span><br><span class="line"></span><br><span class="line">位置 3：苺氷</span><br><span class="line">        可以访问：二狗、追逐、苺氷</span><br></pre></td></tr></table></figure>
+<p>这个约束就是因果掩码要实现的事情。</p>
+<p>因果掩码并不是在 Tokenization 阶段删除未来 Token，也不是修改 QKV
+的参数，而是直接作用于<strong>注意力分数矩阵</strong>。</p>
+<p>我们前面已经得到了注意力分数矩阵： <span class="math display">\[
+S=\frac&#123;QK^T&#125;&#123;\sqrt&#123;d_k&#125;&#125;
+\]</span> 对于包含三个 Token 的序列：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">                   Key</span><br><span class="line">                二狗  追逐  苺氷</span><br><span class="line">              ┌──────────────────┐</span><br><span class="line">Query  二狗   │ s11  s12  s13    │</span><br><span class="line">       追逐   │ s21  s22  s23    │</span><br><span class="line">       苺氷   │ s31  s32  s33    │</span><br><span class="line">              └──────────────────┘</span><br></pre></td></tr></table></figure>
+<p>如果不加限制，第一行的“二狗”就能关注后面的“追逐”和“苺氷”，造成未来信息泄露。</p>
+<p>因此，我们构造一个下三角结构的 Mask 矩阵： <span class="math display">\[
+M =
+\begin&#123;bmatrix&#125;
+0 &amp; -\infty &amp; -\infty \\
+0 &amp; 0 &amp; -\infty \\
+0 &amp; 0 &amp; 0
+\end&#123;bmatrix&#125;
+\]</span> 其中：</p>
+<ul>
+<li><span class="math inline">\(0\)</span>：表示允许关注，不改变原始分数。</li>
+<li><span class="math inline">\(-\infty\)</span>：表示禁止关注，使对应位置在
+Softmax 后的权重变为 0。</li>
+</ul>
+<p>将 Mask 加入注意力分数，然后再执行
+Softmax，经过这一步，未来位置的注意力权重就被强制设置为 0。</p>
+<p>用矩阵表示，最终的注意力权重会具有下面的结构： <span class="math display">\[
+A=
+\begin&#123;bmatrix&#125;
+1&amp;0&amp;0\\
+a_&#123;21&#125;&amp;a_&#123;22&#125;&amp;0\\
+a_&#123;31&#125;&amp;a_&#123;32&#125;&amp;a_&#123;33&#125;
+\end&#123;bmatrix&#125;
+\]</span> 其中，每一行允许访问的位置，其权重之和为
+1。会发现，第一行只能关注位置 1，第二行只能关注位置 1 和
+2，第三行才能关注全部三个位置。这就从数学层面保证了自回归模型的信息访问规则。</p>
+<p>因此，对于带因果掩码的 Scaled Dot-Product
+Attention，完整公式就变成了： <span class="math display">\[
+\boxed&#123;
+\operatorname&#123;CausalAttention&#125;(Q,K,V)=
+\operatorname&#123;softmax&#125;
+\left(
+\frac&#123;QK^T&#125;&#123;\sqrt&#123;d_k&#125;&#125;+M
+\right)V
+&#125;
+\]</span> 这里的 <span class="math inline">\(M\)</span>
+就是因果掩码矩阵。</p>
+<p>但是实际工程中，肯定没有这么激烈的进行没几把啥用的构造，并不一定真的构造一个填满
+<span class="math inline">\(-\infty\)</span>
+的完整矩阵才能进行因果处理。现代注意力计算内核可以直接利用因果约束，在计算过程中跳过不允许访问的位置。但是从数学原理来看，效果是一样的。</p>
+<p>前面我们讲过，LLM 是自回归模型，每个 Token 的预测都依赖之前的
+Token。按这个话说，它线程不安全啊，那么，既然存在这样的顺序依赖，为什么
+Transformer 又能够在 GPU 上并行训练呢？</p>
+<p>因为因果掩码，<strong>训练阶段可以一次性提供完整的目标序列，再利用因果掩码，保证每个位置只依赖允许访问的前文。</strong></p>
+<p>例如，训练文本为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">二狗 追逐 苺氷</span><br></pre></td></tr></table></figure>
+<p>对于下一 Token 预测任务，可以理解为：</p>
+<table>
+<thead>
+<tr>
+<th>模型看到的上下文</th>
+<th>预测目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>二狗</td>
+<td>追逐</td>
+</tr>
+<tr>
+<td>二狗、追逐</td>
+<td>苺氷</td>
+</tr>
+<tr>
+<td>二狗、追逐、苺氷</td>
+<td>后续 Token</td>
+</tr>
+</tbody>
+</table>
+<p>如果采用传统的逐步处理方式，就需要依次完成不同位置的计算。但
+Transformer
+可以一次性将整个输入序列送入模型，通过因果掩码限制每个位置的注意力范围，并同时计算各个位置的预测结果。这样，模型能够在训练时并行处理多个位置，同时保持自回归预测所要求的信息约束</p>
+<p>这也是 Transformer 相比传统循环神经网络的重要优势之一。</p>
+<p>在推理阶段，初始输入上下文同样可以进行并行的 Prefill
+计算，而后续生成新 Token 时，就需要逐步执行 Decode。</p>
+<p>所以说，<strong>因果掩码（Causal Mask）</strong>
+通过限制注意力矩阵中的可访问位置，确保每个 Token
+只能利用当前及之前的信息，满足自回归语言建模的要求。</p>
+<p>而这些注意力输出还不是一个完整 Transformer Block
+的最终结果，后续仍然需要经过残差连接、归一化和前馈网络等结构进行进一步加工，这就进入下一节的内容了。</p>
+<h3 id="前馈网络ffn与残差归一化">前馈网络（FFN）与残差、归一化</h3>
+<p>多头注意力机制能够让不同位置的 Token
+交换信息，并得到融合上下文信息的新向量。</p>
+<p>但是，<strong>Attention 主要负责不同 Token
+之间的信息交互，而这些信息还需要进一步进行特征变换和非线性加工</strong>，这就是前馈网络（Feed-Forward
+Network，FFN）的工作。</p>
+<p>此外，Transformer 并不是只有一层 Attention 和 FFN，而是需要将大量
+Transformer Block
+不断堆叠。而这些如果就是简单的堆叠，随着模型层数增加，就可能出现梯度传播困难、训练不稳定等问题。</p>
+<p>因此，Transformer 还需要两个重要机制：</p>
+<ul>
+<li><strong>残差连接（Residual
+Connection）</strong>：为信息和梯度提供直接的传递路径，使深层网络更容易优化。</li>
+<li><strong>归一化（Normalization）</strong>：控制隐藏状态的数值尺度，改善训练过程中的稳定性。</li>
+</ul>
+<p>这三个组件共同构成了 Transformer Block 中非常重要的计算结构。</p>
+<h4 id="fnn">FNN</h4>
+<p>前面已经知道，Attention 的主要工作是根据不同 Token
+之间的匹配关系，对其他位置的 Value
+进行加权聚合，也就是从上下文中寻找、选择并整合相关信息。但这种操作更偏向于<strong>信息的选择与聚合</strong>，所有复杂的非线性特征变换还需要
+FNN 来处理，FNN 能进一步加工当前位置已有的信息，形成新的特征表示。</p>
+<p>什么意思呢？假设某个 Token 经过 Attention
+后，已经融合了前文中的人物、动作、时间等信息。那么模型还需要进一步处理这些信息之间的特征组合，例如某些特征是否应该被增强，哪些特征组合能够帮助后续预测。FFN
+就是为每个位置提供这样的非线性加工能力，对每个位置聚合后的特征进行非线性变换，负责逐位置的特征加工。</p>
+<p>它通常由两个线性变换和一个非线性激活函数组成，经典形式为： <span class="math display">\[
+\operatorname&#123;FFN&#125;(x)=W_2\sigma(W_1x+b_1)+b_2
+\]</span> 其中：</p>
+<ul>
+<li><span class="math inline">\(W_1\)</span>、<span class="math inline">\(W_2\)</span> 是两组可学习的权重矩阵。</li>
+<li><span class="math inline">\(b_1\)</span>、<span class="math inline">\(b_2\)</span> 是偏置参数。</li>
+<li><span class="math inline">\(\sigma\)</span> 是非线性激活函数，例如
+ReLU、GELU。</li>
+<li><span class="math inline">\(x\)</span>
+是某个位置输入的隐藏状态向量。</li>
+</ul>
+<p>这里的计算逻辑其实不复杂：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">输入隐藏状态 x</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">第一次线性变换 W1</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">非线性激活函数</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">第二次线性变换 W2</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">FFN 输出</span><br></pre></td></tr></table></figure>
+<p>这里非线性激活函数非常非常的复杂，我查了查论文，需要它的原因大概是，如果只有连续两次线性变换，忽略偏置后，它们本质上仍然可以合并为一次线性变换，这就没有意义了，加入激活函数之后，FFN
+才能够学习更加复杂的特征组合与非线性变换。</p>
+<p>经典 Transformer 的 FFN
+通常不会一直在原始隐藏维度下计算，而是先将向量映射到更高维度，经过激活函数处理，再映射回原来的维度。</p>
+<p>假设：</p>
+<ul>
+<li>模型隐藏维度为 <span class="math inline">\(d_&#123;\mathrm&#123;model&#125;&#125;\)</span>。</li>
+<li>FFN 中间维度为 <span class="math inline">\(d_&#123;\mathrm&#123;ff&#125;&#125;\)</span>。</li>
+</ul>
+<p>通常有： <span class="math display">\[
+d_&#123;\mathrm&#123;ff&#125;&#125;&gt;d_&#123;\mathrm&#123;model&#125;&#125;
+\]</span> 以经典的四倍扩展设计为例：<span class="math inline">\(d_&#123;\mathrm&#123;model&#125;&#125;=4096,d_&#123;\mathrm&#123;ff&#125;&#125;=16384\)</span>，那么，输入向量
+4096 维，它会先升维到16384，再降维，回到
+4096维。因为升维能够提供更宽的中间特征空间，使 FFN
+可以在更多特征通道上执行非线性变换；而降维则是为了恢复 Transformer
+的隐藏维度，方便后续的残差连接和网络堆叠。</p>
+<p>还有一个很重要的特性：FFN 是 Position-wise 的，也就是<strong>对每个
+Token 位置独立应用同一套网络参数</strong>。</p>
+<p>假设输入序列包含 <span class="math inline">\(n\)</span> 个 Token：
+<span class="math display">\[
+X\in\mathbb&#123;R&#125;^&#123;n\times d_&#123;\mathrm&#123;model&#125;&#125;&#125;
+\]</span> 那么： <span class="math display">\[
+Y_i=\operatorname&#123;FFN&#125;(X_i)
+\]</span> 其中每个位置使用相同的 FFN 权重，但独立计算。</p>
+<p>这意味着 FFN 本身不会像 Attention 那样直接跨 Token
+交换信息。不过，由于输入已经经过注意力机制，每个位置的隐藏状态实际上已经包含了上下文特征。因此，FFN
+虽然逐位置计算，但仍然能够加工来自上下文的信息。而且，各个 Token 的 FFN
+计算彼此独立，所以能够利用 GPU 高效并行执行。</p>
+<p>经典 Transformer 的 FFN 使用 ReLU 作为激活函数： <span class="math display">\[
+\operatorname&#123;ReLU&#125;(x)=\max(0,x)
+\]</span> 这个函数非常简单：负数变成 0，正数保持不变。</p>
+<p>但随着模型发展，GELU 和 SwiGLU 等激活结构逐渐成为主流选择。对于
+GELU，公式就是类似正态分布，主要是，可以简单理解为，GELU
+对不同数值的特征进行更加平滑的调节，而 SwiGLU
+是在此基础上引入了动态调节</p>
+<p>现在对于
+FNN，我们可以理解为，<strong>模型不仅学习生成什么特征，还学习如何根据输入调节这些特征的强度。</strong></p>
+<h4 id="残差连接">残差连接</h4>
+<p>前面讲过，现代大语言模型通常包含大量 Transformer
+Block，模型需要将信息连续传递经过几十甚至更多层网络。但网络越深，训练就越容易遇到优化困难。一个重要原因是，<strong>反向传播时，梯度需要经过多层连续变换，可能出现梯度消失、梯度爆炸或者训练退化等问题。</strong></p>
+<p>你正在修改一篇文章，需要连续修改 30
+遍。如果每修改一遍，都必须完全重写上一遍的内容，那肯定是极其不理想的，那么
+Transformer
+也是类似，<strong>保留上一版本的内容，同时叠加这一轮产生的修改。</strong></p>
+<p>很明显，如果每一层都直接将输入转换为输出<span class="math inline">\(y=F(x)\)</span>，那么梯度传播就必须经过 <span class="math inline">\(F\)</span> 对应的变换。</p>
+<p>而残差连接的核心思路是，在网络原有输出上，直接加回输入：<span class="math inline">\(\boxed&#123;y=x+F(x)&#125;\)</span></p>
+<p>其中：</p>
+<ul>
+<li><span class="math inline">\(x\)</span>：输入隐藏状态。</li>
+<li><span class="math inline">\(F(x)\)</span>：当前子层计算得到的特征变换结果。</li>
+<li><span class="math inline">\(y\)</span>：残差连接后的输出。</li>
+</ul>
+<p>为什么要把原始输入直接加回来？</p>
+<ul>
+<li>因为这样，当前网络只需要学习在已有表示的基础上增加什么变化，而不必重新构造整个内容。</li>
+</ul>
+<p>假设某一层暂时没有学习到有价值的特征变换，只要 <span class="math inline">\(F(x)\)</span> 接近 0，那么：<span class="math inline">\(y\approx
+x\)</span>，至少在这种情况下，输入信息仍然能够直接传递到后续网络。</p>
+<p>更重要的是，它改善了梯度传播。</p>
+<p>对 <span class="math inline">\(y=x+F(x)\)</span> 求导，<span class="math inline">\(I+\frac&#123;\partial F(x)&#125;&#123;\partial x&#125;\)</span>，其中
+<span class="math inline">\(I\)</span> 是恒等映射的雅可比矩阵。</p>
+<p>这意味着梯度除了可以经过 <span class="math inline">\(F(x)\)</span>
+的计算路径，还存在一条来自恒等映射的直接路径。</p>
+<p>所以说，<strong>残差连接并不是让梯度永远不会消失，而是为深层网络提供了更直接的梯度传播通道，使优化过程更加容易。</strong></p>
+<p>残差连接不仅有利于保存和更新已有特征，也是在深层 Transformer
+中维持训练可行性的重要机制。</p>
+<h4 id="归一化">归一化</h4>
+<p>有了残差连接，网络已经具备比较好的信息和梯度传递路径，但还需要解决另一个问题。我们已经知道，每个
+Token
+在模型内部都对应一个高维向量。模型经过一层层矩阵运算后，向量数值可能发生明显变化。当模型有几十层甚至上百层时，如果隐藏状态的尺度变化没有得到适当控制，可能会使后续计算和参数优化更加困难。</p>
+<p>因为每一层都在对隐藏状态进行线性变换、非线性激活和残差相加，随着网络不断堆叠，中间特征的数值分布可能发生变化，增加训练难度。归一化就是为了解决这类数值尺度问题。<strong>归一化不是负责理解
+Token
+的语义，而是负责让进入某些计算模块的数值保持更容易处理的尺度。</strong></p>
+<p>因此，Transformer 通常会使用归一化（Normalization）机制。</p>
+<p>这里最有代表性的就是 LayerNorm 和 RMSNorm。</p>
+<ul>
+<li><p>LayerNorm 层归一化：对每个 Token 的隐藏维度进行归一化</p>
+<p>对于某个 Token 的隐藏状态向量 <span class="math display">\[
+x=[x_1,x_2,\ldots,x_d]
+\]</span> LayerNorm 会计算该向量在特征维度上的均值和方差： <span class="math display">\[
+\mu=\frac&#123;1&#125;&#123;d&#125;\sum_&#123;i=1&#125;^&#123;d&#125;x_i\\
+\sigma^2=\frac&#123;1&#125;&#123;d&#125;\sum_&#123;i=1&#125;^&#123;d&#125;(x_i-\mu)^2
+\]</span> 然后完成归一化，并进行可学习的缩放和平移： <span class="math display">\[
+\operatorname&#123;LayerNorm&#125;(x)=
+\gamma\odot
+\frac&#123;x-\mu&#125;&#123;\sqrt&#123;\sigma^2+\epsilon&#125;&#125;
++\beta
+\]</span> 其中：</p>
+<ul>
+<li><span class="math inline">\(\mu\)</span>、<span class="math inline">\(\sigma^2\)</span>：当前 Token
+向量的均值与方差。</li>
+<li><span class="math inline">\(\epsilon\)</span>：用于保证数值稳定的小常数。</li>
+<li><span class="math inline">\(\gamma\)</span>、<span class="math inline">\(\beta\)</span>：可学习的缩放和平移参数。</li>
+</ul>
+<p>因为层归一化操作的是每个 Token
+的隐藏维度，因此，它不会破坏前面因果掩码对信息访问范围的约束。</p></li>
+<li><p>RMSNorm：Root Mean Square Normalization</p>
+<p>RMSNorm 可以理解为 LayerNorm
+的一种简化方案，它不再计算均值并进行中心化，而是直接利用向量的均方根来控制数值尺度。
+<span class="math display">\[
+\operatorname&#123;RMSNorm&#125;(x)=
+\gamma\odot
+\frac&#123;x&#125;&#123;
+\sqrt&#123;\frac&#123;1&#125;&#123;d&#125;\sum_&#123;i=1&#125;^&#123;d&#125;x_i^2+\epsilon&#125;
+&#125;
+\]</span> 可以看到，相比 LayerNorm，RMSNorm
+主要省去了均值中心化以及相应的方差计算，通常也不使用单独的平移参数 <span class="math inline">\(\beta\)</span>。归一化的依据使用了均方根，计算相对简单一些，能够在保持较好训练稳定性的同时减少部分归一化开销，是主流现代
+Decoder-only LLM 采用的方式。</p></li>
+</ul>
+<p>最后，还有一个很重要的架构设计问题。我们已经知道，Transformer
+子层需要残差连接和归一化，但这两个操作的先后顺序并不是固定不变的。比较典型的设计有两种：</p>
+<ul>
+<li>Post-Norm：先执行子层计算和残差相加，再归一化。
+<ul>
+<li>将残差相加后的结果进行归一化。但是，对于很深的
+Transformer，每个残差分支的输出都会继续经过归一化变换，梯度传播的优化难度可能更高。</li>
+</ul></li>
+<li>Pre-Norm：先对输入归一化，再执行子层计算和残差相加。
+<ul>
+<li>现代大语言模型采用
+<strong>Pre-Norm</strong>。先归一化，这样残差连接的直接路径不再需要经过当前子层末尾的归一化变换。能够为深层
+Transformer
+提供更加直接的梯度传播路径，在大规模训练中具有较好的稳定性。</li>
+</ul></li>
+</ul>
+<h3 id="transformer-block-的堆叠与深层结构">Transformer Block
+的堆叠与深层结构</h3>
+<p>对于现代采用 Pre-Norm 的 Decoder-only Transformer，一个常见的 Block
+可以表示为：</p>
+<p><span class="math display">\[
+H=X+\operatorname&#123;Attention&#125;(\operatorname&#123;Norm&#125;(X))
+\]</span></p>
+<p><span class="math display">\[
+Y=H+\operatorname&#123;FFN&#125;(\operatorname&#123;Norm&#125;(H))
+\]</span></p>
+<p>也就是说，一个 Transformer Block 的完整计算流程</p>
+<figure>
+<img src="/posts/51601/image-20261113102958829.png" alt="image-20261113102958829">
+<figcaption aria-hidden="true">image-20261113102958829</figcaption>
+</figure>
+<ul>
+<li>先归一化，再通过 Attention 交换不同 Token
+的信息，最后通过残差相加保留输入路径。</li>
+<li>再次归一化，再通过 FFN 对各个 Token
+的隐藏状态进行非线性加工，最后通过第二次残差相加保留输入路径。</li>
+</ul>
+<p>这样就完成了一个 Transformer Block。而现代 LLM 会将大量这样的 Block
+堆叠起来，使隐藏状态不断被更新和加工，形成一个深层神经网络</p>
+<p>假设整个模型包含 <span class="math inline">\(L\)</span> 层
+Transformer Block，使用 <span class="math inline">\(X^&#123;(l)&#125;\)</span>
+表示第 <span class="math inline">\(l\)</span> 层的输入隐藏状态，<span class="math inline">\(B_l\)</span> 表示这一层的计算过程，那么： <span class="math display">\[
+X^&#123;(l+1)&#125;=B_l(X^&#123;(l)&#125;)
+\]</span> 整个深层网络可以表示为： <span class="math display">\[
+X^&#123;(L)&#125;=B_&#123;L-1&#125;\circ B_&#123;L-2&#125;\circ\cdots\circ B_0(X^&#123;(0)&#125;)
+\]</span> <strong>每个 Block
+的整体结构通常相同，但它们一般拥有各自独立的可训练参数，并不是使用同一组权重反复执行计算。</strong></p>
+<p>也就是说，第 1 层与第 20 层虽然都包含 Attention 和 FFN，但各自的 QKV
+投影矩阵、FFN
+权重等参数不同，因此能够学习不同的特征变换。而且，随着每一层的输出不断传递给下一层，Token
+的隐藏状态也在持续更新。Transformer
+的深度让模型可以在已有计算结果的基础上，继续进行多轮上下文信息交互与非线性特征加工。</p>
+<p>这也就是为什么，多层堆叠为什么能够形成更复杂的特征</p>
+<p>经过一层 Attention 和 FFN 后，各个 Token
+已经得到了一次加工后的上下文表示。而下一层处理的并不是原始
+Embedding，而是上一层得到的隐藏状态。因此，后续层可以继续利用前面已经提取出来的特征，形成更加复杂的组合关系。不同层的功能可能相互重叠，具体形成什么样的特征，是模型训练的结果。</p>
+<p>Transformer 的规模通常受到几个核心架构参数的影响：</p>
+<ul>
+<li><strong>Depth（深度）</strong>：Transformer Block 的层数。</li>
+<li><strong>Width（宽度）</strong>：隐藏维度 <span class="math inline">\(d_&#123;\mathrm&#123;model&#125;&#125;\)</span>。</li>
+<li><strong>FFN Dimension</strong>：前馈网络的中间特征维度。</li>
+<li><strong>Attention Heads</strong>：注意力头的数量及对应维度。</li>
+</ul>
+<p>其中，增加 Block
+层数最直接的影响，就是增加模型可以连续执行的特征变换次数。同时，由于不同
+Block
+通常具有独立参数，层数增加也会增加模型参数量和计算量。例如，一个模型从
+32 层扩展到 64 层，在其他架构参数保持不变的情况下，Transformer
+主体的参数量与每次前向传播所需的计算量通常都会近似翻倍。<strong>更深的网络意味着更大的表示和计算容量，但不等于层数越多，模型就一定越聪明。</strong></p>
+<p>当输入序列经过全部 <span class="math inline">\(L\)</span> 层
+Transformer Block 后，就得到了最终的隐藏状态矩阵： <span class="math display">\[
+X^&#123;(L)&#125;\in\mathbb&#123;R&#125;^&#123;n\times d_&#123;\mathrm&#123;model&#125;&#125;&#125;\
+\]</span> 可以发现，在典型 Transformer
+架构中，虽然隐藏状态经过了很多层复杂计算，但序列长度和隐藏维度通常仍然保持不变。<strong>变化的是每个
+Token 对应的向量内容，而不是 Token 的数量。</strong></p>
+<p>对于现代 Decoder-only LLM，经过全部 Transformer Block
+后，模型通常还会执行一次最终归一化，再通过输出层将隐藏状态映射到词表空间。</p>
+<p>在生成下一个 Token
+时，模型主要使用最后一个位置的最终隐藏状态，计算对应的词表 Logits。</p>
+<p>这也就完成了从初始 Token 表示，到深层上下文特征，再到下一 Token
+预测所需表示的整个过程。</p>
+<p>到这里，我们就基本了解了 Transformer 内部的主要计算结构。</p>
+<p><strong>多个 Transformer Block
+的堆叠，本质上是让隐藏状态经过连续的、具有独立参数的上下文建模与特征变换，逐步形成能够支持语言预测的复杂表示。</strong></p>
+<p>接下来，就可以进入模型的输出与生成阶段，具体研究这些最终隐藏状态如何被投影到词表空间，得到
+Logits、概率分布，并通过采样策略生成下一个 Token。</p>
+<p>具体之后的生成、推理、训练等内容，下一篇再说</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a target="_blank" rel="noopener" href="https://github.com/ergou10086">ErgouTree</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://www.ergoutreegal.cn/posts/51601.html">https://www.ergoutreegal.cn/posts/51601.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://www.ergoutreegal.cn" target="_blank">ErgouTree's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E7%AE%97%E6%B3%95/">算法</a><a class="post-meta__tags" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">大语言模型</a><a class="post-meta__tags" href="/tags/%E6%95%B0%E5%AD%A6/">数学</a><a class="post-meta__tags" href="/tags/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/">基础知识</a><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">学习笔记</a></div><div class="post-share"><details class="article-share" data-share-title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"><summary class="article-share-toggle"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>分享文章</span></summary><div class="article-share-panel"><div class="article-share-link"><input type="url" readonly value="https://www.ergoutreegal.cn/posts/51601.html" aria-label="文章链接"><button type="button" data-share-action="copy" hidden>复制链接</button></div><button class="article-share-native" type="button" data-share-action="native" hidden><i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i>系统分享</button><details class="article-share-wechat"><summary><i class="fab fa-weixin" aria-hidden="true"></i>微信扫码</summary><div class="article-share-qr"><img src="data:image/gif;base64,R0lGODdhzQDNAIAAAAAAAP///ywAAAAAzQDNAAAC/4yPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gvH8kzX9o3n+s73/g8MCofEovGITCqXzKbzCY1Kp9Sq9YrNarfcrrcDCIvH5LLZnDiH02OH+l12w8Xyuf3MuuvjiDeb3rCnVjdHKHiXd7j3h9bXFqhIZugHGWmXaFnoiLe5Vpk5OfiZKapCqnlAmfrIcAoQytnqWpoiyWErC7gaW4Fr4BugCgGMQWxibIH8y7rMSwEMTfug/MyMQj1BHe2cbb3dGIEtIQ5CPmzN+NrJl+ztzj0Khn4836678M3e++65C35+L4M5D/mEBavXDNS6gQWlNXQ2UF5APelgCUrHkB+civ8LHSIc8fDfwYAYFZUkGa8jRI0GI95i6RGlP0sn+wG0ORJVQnUzW34UEVJfTp74TtUkOg3myomI1mHCSdGpSqgffS4VqU0p1p8hguY7yjHX1qtCszK9JNWU1rJrwxYlG9StAq8anyKNOhNs2rdj+7KVufPo1xV0z1Ila/FuTL+GBNclvHZw3r1JAc9tGu5xz8VITxQ+DFqxZbmJMxoWrXOoXcen5ZrGWZrr5Nk7rcKmd9o26t3dRk8V2pgy3sCQc3N2LZt4ZrTLQ7N2Xvy2Pei0BR6njNx38864pe9rjf2CbtLCk1f2DtJ88Oouxf6lzpf3S+0f2sfPjr434/Ds1af/VEvfefJVV8x1BJYX4Hq1zIIYgvCp5uCAytXGYH5dVfiehBD2Bx6HD2IIXHcgaijZhBuaWOKJQ4FoF4sR4keiZihGZlR0I8KI44s6enjjFJHExlx8w30h0UWj/HgkZkQWuUiShwAp0pIaIOkelUIqKeWUJjlpZJVYPvHablaqmNhzIxpEXglhmjneOJyd+eR/Cwb42Ub8XWkcnEOmScKavw0ZZp16hnigmuYJauBNGQ66553XfClejZt1+N2DUHL3QqPT0fQbnwJ6aqYNmlbK6aSWukmpgGjCMGo1pOhVqKKg/umfoUFa92qnjipIJpeE4oAoPJt6OmaBCeoQbJSR/6bKZq33JZHsr66eaqqdG9h3Q7TY5ujlrcZa6IO2zl7GLK3CkrrDqrFOa62JsFJombqkbrussuvq126v1b5Lrr3zjvuttPRWmyK/8q4IsK4A+qvvvw12G5pZDOM7sMPoVYzww3hGXJU0AWPMpMQCv+mxuRfryW8MB69M8rkZMzxoyqyWvK+vofoqsos108Cyy7r1nFqzce48A9Ajw0UzvDCjrLALxdrc9Kdy9pshvkA8DbGYh3Ycb6JSh7vldnGhenLXGn/dA9Yba00n12Xvt93VYSs6dtxTG7z1sQtreDPRLy8qo6qSKo3pnNQSXjfibe1qcpN+r+YooC37VTDOc///rXLgfRO+OeaME3z5wZ5p3jjet7Yp9uCe5zCm6J+vLTmcRbSeNNUfh870ELS7PGvWsZ85O+68v0717sATYby0vcOOZczINk+63yITq3riDT96evScR67937+zfTj2qVUuvdt8N4769veKmP717XPLfPZ5hj+6/OG/v2P84y++Putew/i96UWNYgnj2f8iFEDzySx1egPWAXmUQLNxrIGrOwL+IAg9n/HPYoULwgVnNDT1PetxZFPezNp2ts59UHAhVBHI5gMuEbovg3Dj4PeWJ74Omu5t+Vrhpdr3wmvlrYbFm9z5GNglEMYwhwQsF+jmd0S6CY9+zxveulxnN/f/ALCAQsCiuwZYrw6myItLIGPOuDjDVJFRCWY0H8YEiEEKBs+KXyThsKZmvTnuz1thbBUclei4ETqNhvm6HR+vGDi1Xa9+ewxaHyGFSDVeDodAIeQaLadBCcaohZS8kP0K+chD1hGQQuMh5HjEJF790GuBqh0jN7lEVRLPFfBj4cREVMuAydJ3hMRhq16ZyzDuUn897F7nTklKGIpxiKVKJhJN6D8o/hKPD3TmKG2HPBqJEm0VTOOHmKlH8AWSXTtcpiRRGMsaiIuC1vujC8GZTWlCUlZRcyf5BJktV6KPmdOMYyOh6UA6ek+fT7ylP4spUFERVHECVeQWPxlEwwF0/6ANnSQ1W3hJA1aUk5g0KCAjmM69nRGiRrxUOWlZxaVh1JJuLOk+t5m5TCaRohPk4c+0OVOFynScIDXnP9fp0RYYrad5LF09MZSlVq4UnaDUIvHAxM8p6tCoWbwmFZQ6U6xO9J5V0OoNS9hGJ1rBq70E60LfKUdPHs+O1+RqOR9KRVutVYbUE2sRz1nTKOZQZ3Tlnl3fikBjsg+pYIxkXGU4xmrulbBs9aZeAXvQTpYDjSM1ZUfFOUxsZg2ZuLKpAi+7QKv6NaipVGaZ7kbVvvavrWctrRA16U4V1s5Pm7WRa9eW2Z5mtq6kNW1q0Xq/cfWToVltrW8LCku9Ymu4NP/lqXFfm9fE2nW587yrQhpbSXniVbnCrW4pEdpb6IpTusFlp3df+lM0Wu23Ee3mCofq0kzh9LGhzCtvj5betIpXtvrF7VFh21Kk9bez4xXsptoZYM8KOKT1ma9kpQjF+1YWcAPWJXsTTOFvpvCy7c1udLun28D+Fb1T1eiHp8vS7bqVxHLTbnnzq2EirrLCuLwwgBec3BUjt8NqLTE9a1tVzRLXp9yl8WQHPOH1OhW5vIqtOimLYSXj048gVm+Pb2tdHzv2mPkTcj6RHOUSNrm6XOWxePm6SNDOkrH4fDCB0UzdTzbxum1+qjLh3F05mzVXS66zXHu02izreMhU1mQ/i9icZl6OeMdk/myWHg3pSEt60pSutKUvjelMa3rTnO60pz8N6lCLetSkLrWpT43qVKt61axutatfDetYI6EAADs=" alt="文章链接二维码" width="180" height="180" loading="lazy"><span>用微信扫一扫打开，再从微信菜单分享给好友或朋友圈。</span></div></details><div class="article-share-platforms"><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html&amp;title=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6" target="_blank" rel="noopener noreferrer"><i class="fab fa-weibo" aria-hidden="true"></i><span>微博</span></a><a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html&amp;title=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6" target="_blank" rel="noopener noreferrer"><i class="fab fa-qq" aria-hidden="true"></i><span>QQ</span></a><a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html&amp;title=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6" target="_blank" rel="noopener noreferrer"><i class="fas fa-star" aria-hidden="true"></i><span>QQ 空间</span></a><a href="https://t.me/share/url?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html&amp;text=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6" target="_blank" rel="noopener noreferrer"><i class="fab fa-telegram" aria-hidden="true"></i><span>Telegram</span></a><a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html&amp;text=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6" target="_blank" rel="noopener noreferrer"><i class="fas fa-x" aria-hidden="true"></i><span>X</span></a><a href="https://wa.me/?text=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6%0Ahttps%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a><a href="mailto:?subject=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80%20part1%E4%B8%8A%E2%80%94LLM%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E4%B9%8BTransformer%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6&amp;body=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F51601.html" target="_blank" rel="noopener noreferrer"><i class="fas fa-envelope" aria-hidden="true"></i><span>邮件</span></a></div><div class="article-share-status" role="status"></div></div></details></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/22756.html" title="Netty part5—Netty核心源码分析"><img class="cover" src="/images/posts/cover_java.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Netty part5—Netty核心源码分析</div></div><div class="info-2"><div class="info-item-1">前言 我们一直在用 Netty，是一直把它当成一个整体：启动一个 ServerBootstrap，挂几个 Handler，然后发消息、收消息。用起来是这样的，但是当出现问题，什么出现回调顺序不对、消息没到业务、写出去的数据卡住这类问题，只靠 API 文档很难解释清楚，就需要我们把 Netty 拆成一个个模块来看 哦别忘了这个。         对象 它负责什么 阅读时最容易混淆的地方     ServerBootstrap / Bootstrap 保存启动配置，组织 Channel 的创建、初始化、注册、绑定或连接 它们不持续执行后续每一次 Socket 读写   Channel 表示网络端点，提供状态、配置、Pipeline 和异步操作入口 监听端口的 Channel 与客户端连接的 Channel 是不同对象   EventLoopGroup 管理多个 EventLoop，为注册的 Channel 选择一个 EventLoop 不会为每个请求重新分配线程   EventLoop 执行 Channel...</div></div></div></a><a class="pagination-related" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img class="cover" src="/images/posts/cover_java5.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">大模型基础 part1下—LLM运行机制之生成、推理与训练</div></div><div class="info-2"><div class="info-item-1">生成与推理 输出层中从隐藏状态到词表概率分布 前面我们已经完成了 Transformer 内部的全部计算，输入序列经过多层 Transformer Block 后，得到了包含上下文信息的最终隐藏状态。 但是到这里，模型实际上还没有预测出下一个 Token。Transformer 输出的仍然是隐藏状态向量，而不是词表中每个 Token 对应的预测概率，还没到生成这步呢。 因此，还需要一个输出层，将模型内部的隐藏特征转换为对整个词表的预测分数。这个过程主要分为三个步骤：  LM Head（Language Modeling Head）：将隐藏状态投影到词表空间。 Logits：得到词表中每个 Token 对应的原始预测分数。 Softmax：将 Logits 转换为概率分布。  LM Head 假设输入： 1今天天气真 模型经过全部 Transformer Block 后，已经得到了最后一个位置的隐藏状态。 我们知道，这个隐藏状态融合了前文信息，可以用于预测下一个 Token。但它可能只是一个 4096...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img class="cover" src="/images/posts/cover_java5.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-13</div><div class="info-item-2">大模型基础 part1下—LLM运行机制之生成、推理与训练</div></div><div class="info-2"><div class="info-item-1">生成与推理 输出层中从隐藏状态到词表概率分布 前面我们已经完成了 Transformer 内部的全部计算，输入序列经过多层 Transformer Block 后，得到了包含上下文信息的最终隐藏状态。 但是到这里，模型实际上还没有预测出下一个 Token。Transformer 输出的仍然是隐藏状态向量，而不是词表中每个 Token 对应的预测概率，还没到生成这步呢。 因此，还需要一个输出层，将模型内部的隐藏特征转换为对整个词表的预测分数。这个过程主要分为三个步骤：  LM Head（Language Modeling Head）：将隐藏状态投影到词表空间。 Logits：得到词表中每个 Token 对应的原始预测分数。 Softmax：将 Logits 转换为概率分布。  LM Head 假设输入： 1今天天气真 模型经过全部 Transformer Block 后，已经得到了最后一个位置的隐藏状态。 我们知道，这个隐藏状态融合了前文信息，可以用于预测下一个 Token。但它可能只是一个 4096...</div></div></div></a><a class="pagination-related" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测"><img class="cover" src="/images/posts/cover_java9.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-17</div><div class="info-item-2">大模型基础 part2—大模型API调用工程和LLM评测</div></div><div class="info-2"><div class="info-item-1">大模型 API 调用工程 一次生产级 LLM 调用包含哪些阶段 调用大模型似乎只是构造请求、发送 HTTP 请求，再读取模型返回的结果。但在实际的生产环境中，一次 LLM 调用实际上是一条由业务服务、模型调用组件和模型提供商共同完成的。 一般情况下，我们说一次模型 API 请求就是指的是向模型服务发起的一次推理调用。一次完整的业务请求指的是更完整的部分，包括可能不止一次的模型调用，上下文处理，工具执行，结果处理等内容。 整体上，大概上 flowchart TD     A[&quot;用户或业务系统发起请求&quot;] --&gt; B[&quot;接入处理：鉴权、校验、链路标识&quot;]     B --&gt; C[&quot;上下文组装：系统指令、历史、业务数据&quot;]     C --&gt; D[&quot;调用决策：模型、参数、Token 预算&quot;]     D --&gt; E[&quot;通过 SDK / HTTP 发送 API 请求&quot;]     E --&gt;...</div></div></div></a><a class="pagination-related" href="/posts/20522.html" title="2025第十六届蓝桥杯Java省B题目加部分题解"><img class="cover" src="/images/posts/cover_alog.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-04-19</div><div class="info-item-2">2025第十六届蓝桥杯Java省B题目加部分题解</div></div><div class="info-2"><div class="info-item-1">由于河北北京这边省赛那两天风很大的原因，所以导致蓝桥杯没有如期进行，所以说来做做已经考完了的人的比赛题目  A. 逃离高塔   A    A  首先如果不考虑溢出处理，用BigInteger估计一是比较慢二是方法写起来比较麻烦，所以还是取模取出个位数处理，因为只看个位数，所以取模不会对结果产生影响 123456789101112public class A &#123;	public static void main(String[] args) &#123;		int res = 0;		for(int i = 1; i &lt;= 2025; i++) &#123;			// 结果只取个位数，在每次乘方过程中都取模取出个位数，防止溢出			int temp = (int) (((Math.pow(i, 2) % 10) * i) % 10);			if(temp == 3) res++;		&#125;		System.out.print(res);		// 202	&#125;&#125; B....</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><p class="comment-service-note">评论使用 GitHub 账号登录，支持图片与表情贴纸。<a href="https://github.com/ergou10086/HexoComment/issues" target="_blank" rel="noopener noreferrer">在 GitHub 查看评论</a></p><div class="comment-wrap"><div><div id="site-comments"></div><details id="comments-legacy"><summary>在旧版评论框中查看或回复</summary><div id="utterances-wrap"></div></details></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/arp.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ErgouTree</div><div class="author-info-description">I start a brand-new life with you.</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">371</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">246</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">65</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/ergou10086"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/ergou10086" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:zjm88822201@126.com" target="_blank" title="邮箱：zjm88822201@126.com"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://space.bilibili.com/142045656" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #4a72be;"></i></a></div></div><div class="card-widget card-announcement" data-aside-collapse="announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span><button class="aside-collapse-btn" type="button" aria-expanded="true" aria-controls="aside-collapse-announcement"><i class="fas fa-chevron-down fa-fw"></i></button></div><div class="aside-collapse-content" id="aside-collapse-announcement"><div class="announcement_content">作者长期陷入galgame和osu!maina4k中 祝他好运吧 对了 如果图片加载过慢 建议科学上网进行使用</div></div></div><div class="card-widget card-weather"><div class="item-headline"><i class="fas fa-cloud-sun"></i><span>天气如何？</span></div><div class="weather-widget"><div class="weather-loading"><i class="fas fa-spinner fa-spin"></i><span>正在获取天气…</span></div><div class="weather-error" style="display: none;"><i class="fas fa-triangle-exclamation"></i><span class="weather-error-text">天气加载失败</span><button class="weather-retry" type="button">重试</button></div><div class="weather-main" style="display: none;"><div class="weather-now"><div class="weather-now-left"><i class="weather-now-icon fas fa-cloud-sun"></i><div class="weather-now-temp"><span class="weather-temp-value">--</span><span class="weather-temp-unit">°C</span></div></div><div class="weather-now-right"><div class="weather-desc">--</div><div class="weather-city"><i class="fas fa-location-dot"></i><span class="weather-city-name">定位中</span></div></div></div><div class="weather-meta"><div class="weather-meta-item" title="体感温度"><i class="fas fa-temperature-half"></i><span class="weather-feels">--</span></div><div class="weather-meta-item" title="相对湿度"><i class="fas fa-droplet"></i><span class="weather-humidity">--</span></div><div class="weather-meta-item" title="风向风力"><i class="fas fa-wind"></i><span class="weather-wind">--</span></div></div><div class="weather-chart"><div class="weather-tabs"><button class="weather-tab is-active" type="button" data-range="hourly">未来24小时</button><button class="weather-tab" type="button" data-range="daily">未来7天</button></div><div class="weather-chart-wrap"><div class="weather-chart-canvas"></div><div class="weather-tooltip"></div></div></div><div class="weather-foot"><span class="weather-update" title="数据来源：Open-Meteo">更新中…</span><button class="weather-refresh" type="button" title="刷新天气" aria-label="刷新天气"><i class="fas fa-rotate-right"></i></button></div></div></div></div><a class="osekai-card" href="https://inex.osekai.net/profiles/34668664" target="_blank" rel="noopener noreferrer" title="osu! profile · ErgouTree"><img class="osekai-banner" src="/images/osekai-banner.png" alt="ErgouTree osu! profile" loading="lazy" decoding="async"/></a><div class="sticky_layout"></div><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#llm-%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6%E6%A6%82%E8%AE%BA"><span class="toc-number">1.</span> <span class="toc-text">LLM 运行机制概论</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#llm-%E5%9C%A8%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-number">1.1.</span> <span class="toc-text">LLM 在做什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%86%E8%A7%A3transformer%E6%9E%B6%E6%9E%84"><span class="toc-number">1.2.</span> <span class="toc-text">了解Transformer架构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8E%E8%BE%93%E5%85%A5%E5%88%B0%E8%BE%93%E5%87%BA%E6%98%AF%E4%B8%80%E6%AC%A1%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%E7%9A%84%E6%B5%81%E7%A8%8B"><span class="toc-number">1.3.</span> <span class="toc-text">从输入到输出是一次前向传播的流程</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E8%AF%8D"><span class="toc-number">2.</span> <span class="toc-text">分词</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#token-%E5%92%8C%E5%AD%97%E8%AF%8D%E6%B2%A1%E6%9C%89%E5%9B%BA%E5%AE%9A%E4%B8%80%E4%B8%80%E5%AF%B9%E5%BA%94"><span class="toc-number">2.1.</span> <span class="toc-text">Token
+和字、词没有固定一一对应</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#token-%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">2.2.</span> <span class="toc-text">Token 是什么</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E8%AF%8D%E5%B8%A6%E6%9D%A5%E7%9A%84%E5%85%B8%E5%9E%8B%E9%97%AE%E9%A2%98"><span class="toc-number">2.3.</span> <span class="toc-text">分词带来的典型问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#token-%E5%92%8C%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%BA%E4%BB%80%E4%B9%88%E5%86%B3%E5%AE%9A%E6%88%90%E6%9C%AC%E4%B8%8E%E6%95%88%E6%9E%9C"><span class="toc-number">2.4.</span> <span class="toc-text">Token
+和上下文为什么决定成本与效果？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6"><span class="toc-number">3.</span> <span class="toc-text">模型内部机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%8D%E5%B5%8C%E5%85%A5%E4%B8%8E%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81"><span class="toc-number">3.1.</span> <span class="toc-text">词嵌入与位置编码</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%8D%E5%B5%8C%E5%85%A5%E5%A6%82%E4%BD%95%E8%AE%A9-token-%E5%85%B7%E6%9C%89%E5%8F%AF%E5%AD%A6%E4%B9%A0%E7%9A%84%E8%AF%AD%E4%B9%89%E8%A1%A8%E7%A4%BA"><span class="toc-number">3.1.1.</span> <span class="toc-text">词嵌入：如何让 Token
+具有可学习的语义表示？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E4%B8%BA%E4%BB%80%E4%B9%88-transformer-%E5%BF%85%E9%A1%BB%E7%9F%A5%E9%81%93-token-%E7%9A%84%E9%A1%BA%E5%BA%8F"><span class="toc-number">3.1.2.</span> <span class="toc-text">位置编码：为什么
+Transformer 必须知道 Token 的顺序？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#rope"><span class="toc-number">3.1.3.</span> <span class="toc-text">RoPE</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%AF%8D%E5%B5%8C%E5%85%A5%E5%92%8C%E4%BD%8D%E7%BD%AE%E7%BC%96%E7%A0%81%E5%9C%A8-transformer-%E4%B8%AD%E5%A6%82%E4%BD%95%E9%85%8D%E5%90%88"><span class="toc-number">3.1.4.</span> <span class="toc-text">词嵌入和位置编码在
+Transformer 中如何配合</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9C%BA%E5%88%B6"><span class="toc-number">3.2.</span> <span class="toc-text">自注意力机制</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E4%B8%BA%E4%BB%80%E4%B9%88%E8%83%BD%E5%A4%9F%E5%BD%A2%E6%88%90%E4%B8%8A%E4%B8%8B%E6%96%87%E8%A1%A8%E7%A4%BA"><span class="toc-number">3.2.1.</span> <span class="toc-text">自注意力为什么能够形成上下文表示</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#qkv-%E6%98%AF%E6%80%8E%E6%A0%B7%E4%BA%A7%E7%94%9F%E7%9A%84"><span class="toc-number">3.2.2.</span> <span class="toc-text">Q、K、V 是怎样产生的？</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E5%8A%9B%E5%88%86%E6%95%B0"><span class="toc-number">3.2.3.</span> <span class="toc-text">注意力分数</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%B3%A8%E6%84%8F%E5%8A%9B%E6%9D%83%E9%87%8D"><span class="toc-number">3.2.4.</span> <span class="toc-text">注意力权重</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#value-%E5%8A%A0%E6%9D%83%E6%B1%82%E5%92%8C"><span class="toc-number">3.2.5.</span> <span class="toc-text">Value 加权求和</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E8%87%AA%E6%B3%A8%E6%84%8F%E5%8A%9B%E8%BF%87%E7%A8%8B"><span class="toc-number">3.2.6.</span> <span class="toc-text">自注意力过程</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B%E4%B8%8E%E5%9B%A0%E6%9E%9C%E6%8E%A9%E7%A0%81"><span class="toc-number">3.3.</span> <span class="toc-text">多头注意力与因果掩码</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%9A%E5%A4%B4%E6%B3%A8%E6%84%8F%E5%8A%9B"><span class="toc-number">3.3.1.</span> <span class="toc-text">多头注意力</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%9B%A0%E6%9E%9C%E6%8E%A9%E7%A0%81"><span class="toc-number">3.3.2.</span> <span class="toc-text">因果掩码</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%89%8D%E9%A6%88%E7%BD%91%E7%BB%9Cffn%E4%B8%8E%E6%AE%8B%E5%B7%AE%E5%BD%92%E4%B8%80%E5%8C%96"><span class="toc-number">3.4.</span> <span class="toc-text">前馈网络（FFN）与残差、归一化</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#fnn"><span class="toc-number">3.4.1.</span> <span class="toc-text">FNN</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%AE%8B%E5%B7%AE%E8%BF%9E%E6%8E%A5"><span class="toc-number">3.4.2.</span> <span class="toc-text">残差连接</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%BD%92%E4%B8%80%E5%8C%96"><span class="toc-number">3.4.3.</span> <span class="toc-text">归一化</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#transformer-block-%E7%9A%84%E5%A0%86%E5%8F%A0%E4%B8%8E%E6%B7%B1%E5%B1%82%E7%BB%93%E6%9E%84"><span class="toc-number">3.5.</span> <span class="toc-text">Transformer Block
+的堆叠与深层结构</span></a></li></ol></li></ol></div></div><div class="card-widget card-post-series"><div class="item-headline"><i class="fa-solid fa-layer-group"></i><span>大模型基础知识系列</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"><img src="/images/posts/cover_java12.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"></a><div class="content"><a class="title" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制">大模型基础 part1上—LLM运行机制之Transformer模型内部机制</a><time datetime="2026-11-13T02:40:04.000Z" title="发表于 2026-11-13 10:40:04">2026-11-13</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img src="/images/posts/cover_java5.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1下—LLM运行机制之生成、推理与训练"></a><div class="content"><a class="title" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练">大模型基础 part1下—LLM运行机制之生成、推理与训练</a><time datetime="2026-11-13T12:49:06.000Z" title="发表于 2026-11-13 20:49:06">2026-11-13</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测"><img src="/images/posts/cover_java9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part2—大模型API调用工程和LLM评测"></a><div class="content"><a class="title" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测">大模型基础 part2—大模型API调用工程和LLM评测</a><time datetime="2026-11-17T07:26:45.000Z" title="发表于 2026-11-17 15:26:45">2026-11-17</time></div></div></div></div><div class="card-widget card-recent-post" data-aside-collapse="recent-post" data-aside-per-page="5"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span><button class="aside-collapse-btn" type="button" aria-expanded="true" aria-controls="aside-collapse-recent-post"><i class="fas fa-chevron-down fa-fw"></i></button></div><div class="aside-collapse-content" id="aside-collapse-recent-post"><div class="aside-list"><div class="aside-list-item" data-post-index="0" data-post-page="1"><a class="thumbnail" href="/posts/38129.html" title="计算机基础知识和基础内容面试题"><div style="background: /images/posts/"></div></a><div class="content"><a class="title" href="/posts/38129.html" title="计算机基础知识和基础内容面试题">计算机基础知识和基础内容面试题</a><time datetime="2026-11-17T10:53:45.000Z" title="发表于 2026-11-17 18:53:45">2026-11-17</time></div></div><div class="aside-list-item" data-post-index="1" data-post-page="1"><a class="thumbnail" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测"><img src="/images/posts/cover_java9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part2—大模型API调用工程和LLM评测"/></a><div class="content"><a class="title" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测">大模型基础 part2—大模型API调用工程和LLM评测</a><time datetime="2026-11-17T07:26:45.000Z" title="发表于 2026-11-17 15:26:45">2026-11-17</time></div></div><div class="aside-list-item" data-post-index="2" data-post-page="1"><a class="thumbnail" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img src="/images/posts/cover_java5.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1下—LLM运行机制之生成、推理与训练"/></a><div class="content"><a class="title" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练">大模型基础 part1下—LLM运行机制之生成、推理与训练</a><time datetime="2026-11-13T12:49:06.000Z" title="发表于 2026-11-13 20:49:06">2026-11-13</time></div></div><div class="aside-list-item" data-post-index="3" data-post-page="1"><a class="thumbnail" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"><img src="/images/posts/cover_java12.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"/></a><div class="content"><a class="title" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制">大模型基础 part1上—LLM运行机制之Transformer模型内部机制</a><time datetime="2026-11-13T02:40:04.000Z" title="发表于 2026-11-13 10:40:04">2026-11-13</time></div></div><div class="aside-list-item" data-post-index="4" data-post-page="1"><a class="thumbnail" href="/posts/22756.html" title="Netty part5—Netty核心源码分析"><img src="/images/posts/cover_java.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part5—Netty核心源码分析"/></a><div class="content"><a class="title" href="/posts/22756.html" title="Netty part5—Netty核心源码分析">Netty part5—Netty核心源码分析</a><time datetime="2026-11-12T03:06:10.000Z" title="发表于 2026-11-12 11:06:10">2026-11-12</time></div></div><div class="aside-list-item is-hidden" data-post-index="5" data-post-page="2"><a class="thumbnail" href="/posts/45813.html" title="Netty part4—客户端的高可用与可靠连接"><img src="/images/posts/cover_face9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part4—客户端的高可用与可靠连接"/></a><div class="content"><a class="title" href="/posts/45813.html" title="Netty part4—客户端的高可用与可靠连接">Netty part4—客户端的高可用与可靠连接</a><time datetime="2026-11-12T03:04:09.000Z" title="发表于 2026-11-12 11:04:09">2026-11-12</time></div></div><div class="aside-list-item is-hidden" data-post-index="6" data-post-page="2"><a class="thumbnail" href="/posts/6547.html" title="Netty part3—ByteBuf与编解码"><img src="/images/posts/cover_es1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part3—ByteBuf与编解码"/></a><div class="content"><a class="title" href="/posts/6547.html" title="Netty part3—ByteBuf与编解码">Netty part3—ByteBuf与编解码</a><time datetime="2026-11-10T10:20:57.000Z" title="发表于 2026-11-10 18:20:57">2026-11-10</time></div></div><div class="aside-list-item is-hidden" data-post-index="7" data-post-page="2"><a class="thumbnail" href="/posts/5391.html" title="Redis part11—微服务下使用Redis进行缓存设计的实践讲解"><img src="/images/posts/cover_redis.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis part11—微服务下使用Redis进行缓存设计的实践讲解"/></a><div class="content"><a class="title" href="/posts/5391.html" title="Redis part11—微服务下使用Redis进行缓存设计的实践讲解">Redis part11—微服务下使用Redis进行缓存设计的实践讲解</a><time datetime="2026-11-04T08:18:05.000Z" title="发表于 2026-11-04 16:18:05">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="8" data-post-page="2"><a class="thumbnail" href="/posts/31151.html" title="Redis part10—集群与分布式下的Redis"><img src="/images/posts/cover_redis2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis part10—集群与分布式下的Redis"/></a><div class="content"><a class="title" href="/posts/31151.html" title="Redis part10—集群与分布式下的Redis">Redis part10—集群与分布式下的Redis</a><time datetime="2026-11-04T08:14:39.000Z" title="发表于 2026-11-04 16:14:39">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="9" data-post-page="2"><a class="thumbnail" href="/posts/22572.html" title="Redis part9—详解Redis的各个数据类型的底层数据结构"><img src="/images/posts/cover_face4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis part9—详解Redis的各个数据类型的底层数据结构"/></a><div class="content"><a class="title" href="/posts/22572.html" title="Redis part9—详解Redis的各个数据类型的底层数据结构">Redis part9—详解Redis的各个数据类型的底层数据结构</a><time datetime="2026-11-04T08:08:49.000Z" title="发表于 2026-11-04 16:08:49">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="10" data-post-page="3"><a class="thumbnail" href="/posts/17950.html" title="大模型基础和Agent基础面试题"><img src="/images/posts/cover_7x.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础和Agent基础面试题"/></a><div class="content"><a class="title" href="/posts/17950.html" title="大模型基础和Agent基础面试题">大模型基础和Agent基础面试题</a><time datetime="2026-11-04T07:59:47.000Z" title="发表于 2026-11-04 15:59:47">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="11" data-post-page="3"><a class="thumbnail" href="/posts/10062.html" title="Netty part2—Netty核心机制和事件编程"><img src="/images/posts/cover_netty2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part2—Netty核心机制和事件编程"/></a><div class="content"><a class="title" href="/posts/10062.html" title="Netty part2—Netty核心机制和事件编程">Netty part2—Netty核心机制和事件编程</a><time datetime="2026-10-25T13:27:30.000Z" title="发表于 2026-10-25 21:27:30">2026-10-25</time></div></div><div class="aside-list-item is-hidden" data-post-index="12" data-post-page="3"><a class="thumbnail" href="/posts/513.html" title="Netty part1—网络编程基础与Netty入门"><img src="/images/posts/cover_netty1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part1—网络编程基础与Netty入门"/></a><div class="content"><a class="title" href="/posts/513.html" title="Netty part1—网络编程基础与Netty入门">Netty part1—网络编程基础与Netty入门</a><time datetime="2026-10-24T10:12:10.000Z" title="发表于 2026-10-24 18:12:10">2026-10-24</time></div></div><div class="aside-list-item is-hidden" data-post-index="13" data-post-page="3"><a class="thumbnail" href="/posts/39155.html" title="RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解"><img src="/images/posts/cover_mq2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解"/></a><div class="content"><a class="title" href="/posts/39155.html" title="RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解">RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解</a><time datetime="2026-10-23T11:56:22.000Z" title="发表于 2026-10-23 19:56:22">2026-10-23</time></div></div><div class="aside-list-item is-hidden" data-post-index="14" data-post-page="3"><a class="thumbnail" href="/posts/25810.html" title="Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地"><img src="/images/posts/cover_websocket.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地"/></a><div class="content"><a class="title" href="/posts/25810.html" title="Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地">Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地</a><time datetime="2026-10-15T08:23:58.000Z" title="发表于 2026-10-15 16:23:58">2026-10-15</time></div></div><div class="aside-list-item is-hidden" data-post-index="15" data-post-page="4"><a class="thumbnail" href="/posts/24369.html" title="SpringDataJPA，Hibernate，MyBatis常见面试题汇总"><img src="/images/posts/cover_database3.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SpringDataJPA，Hibernate，MyBatis常见面试题汇总"/></a><div class="content"><a class="title" href="/posts/24369.html" title="SpringDataJPA，Hibernate，MyBatis常见面试题汇总">SpringDataJPA，Hibernate，MyBatis常见面试题汇总</a><time datetime="2026-10-13T11:25:08.000Z" title="发表于 2026-10-13 19:25:08">2026-10-13</time></div></div><div class="aside-list-item is-hidden" data-post-index="16" data-post-page="4"><a class="thumbnail" href="/posts/55921.html" title="Spring Security及网络安全相关内容面试题汇总"><img src="/images/posts/cover_rabbitmq2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Spring Security及网络安全相关内容面试题汇总"/></a><div class="content"><a class="title" href="/posts/55921.html" title="Spring Security及网络安全相关内容面试题汇总">Spring Security及网络安全相关内容面试题汇总</a><time datetime="2026-10-13T09:37:52.000Z" title="发表于 2026-10-13 17:37:52">2026-10-13</time></div></div><div class="aside-list-item is-hidden" data-post-index="17" data-post-page="4"><a class="thumbnail" href="/posts/43512.html" title="Spring Boot 相关面试题整理—相关注解"><img src="/images/posts/cover_face6.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Spring Boot 相关面试题整理—相关注解"/></a><div class="content"><a class="title" href="/posts/43512.html" title="Spring Boot 相关面试题整理—相关注解">Spring Boot 相关面试题整理—相关注解</a><time datetime="2026-10-07T09:26:09.000Z" title="发表于 2026-10-07 17:26:09">2026-10-07</time></div></div><div class="aside-list-item is-hidden" data-post-index="18" data-post-page="4"><a class="thumbnail" href="/posts/42735.html" title="Redis面试题汇总和面试知识讲解"><img src="/images/posts/cover_redis2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis面试题汇总和面试知识讲解"/></a><div class="content"><a class="title" href="/posts/42735.html" title="Redis面试题汇总和面试知识讲解">Redis面试题汇总和面试知识讲解</a><time datetime="2026-10-06T09:12:51.000Z" title="发表于 2026-10-06 17:12:51">2026-10-06</time></div></div><div class="aside-list-item is-hidden" data-post-index="19" data-post-page="4"><a class="thumbnail" href="/posts/54855.html" title="从JDK8开始各个版本JDK的重要新特性"><img src="/images/posts/cover_java22.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="从JDK8开始各个版本JDK的重要新特性"/></a><div class="content"><a class="title" href="/posts/54855.html" title="从JDK8开始各个版本JDK的重要新特性">从JDK8开始各个版本JDK的重要新特性</a><time datetime="2026-10-05T08:30:05.000Z" title="发表于 2026-10-05 16:30:05">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="20" data-post-page="5"><a class="thumbnail" href="/posts/57538.html" title="详解Java之集合框架 part4—详解Map接口下的集合"><img src="/images/posts/cover_theory.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="详解Java之集合框架 part4—详解Map接口下的集合"/></a><div class="content"><a class="title" href="/posts/57538.html" title="详解Java之集合框架 part4—详解Map接口下的集合">详解Java之集合框架 part4—详解Map接口下的集合</a><time datetime="2026-10-05T08:07:02.000Z" title="发表于 2026-10-05 16:07:02">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="21" data-post-page="5"><a class="thumbnail" href="/posts/50731.html" title="详解Java之集合框架 part3—详解Queue和Deque接口下的集合"><img src="/images/posts/cover_talk2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="详解Java之集合框架 part3—详解Queue和Deque接口下的集合"/></a><div class="content"><a class="title" href="/posts/50731.html" title="详解Java之集合框架 part3—详解Queue和Deque接口下的集合">详解Java之集合框架 part3—详解Queue和Deque接口下的集合</a><time datetime="2026-10-05T08:05:13.000Z" title="发表于 2026-10-05 16:05:13">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="22" data-post-page="5"><a class="thumbnail" href="/posts/59487.html" title="详解Java之集合框架 part2—详解Set接口下的集合"><img src="/images/posts/cover_c.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="详解Java之集合框架 part2—详解Set接口下的集合"/></a><div class="content"><a class="title" href="/posts/59487.html" title="详解Java之集合框架 part2—详解Set接口下的集合">详解Java之集合框架 part2—详解Set接口下的集合</a><time datetime="2026-10-05T08:03:13.000Z" title="发表于 2026-10-05 16:03:13">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="23" data-post-page="5"><a class="thumbnail" href="/posts/47445.html" title="数学物理方程之三类典型模型的建立"><img src="/images/posts/cover_teach2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数学物理方程之三类典型模型的建立"/></a><div class="content"><a class="title" href="/posts/47445.html" title="数学物理方程之三类典型模型的建立">数学物理方程之三类典型模型的建立</a><time datetime="2026-10-02T09:03:43.000Z" title="发表于 2026-10-02 17:03:43">2026-10-02</time></div></div><div class="aside-list-item is-hidden" data-post-index="24" data-post-page="5"><a class="thumbnail" href="/posts/35817.html" title="Linux常用命令总结"><div style="background: /images/posts/cover_linux1"></div></a><div class="content"><a class="title" href="/posts/35817.html" title="Linux常用命令总结">Linux常用命令总结</a><time datetime="2026-10-02T08:33:32.000Z" title="发表于 2026-10-02 16:33:32">2026-10-02</time></div></div></div><nav class="aside-recent-pagination" aria-label="最新文章"><button class="aside-recent-page current" type="button" data-page="1" aria-current="page">1</button><button class="aside-recent-page" type="button" data-page="2">2</button><button class="aside-recent-page" type="button" data-page="3">3</button><button class="aside-recent-page" type="button" data-page="4">4</button><button class="aside-recent-page" type="button" data-page="5">5</button></nav></div></div></div></main><div class="fps-display"><span id="fps">FPS: 60</span></div><footer id="footer" style="background-image: url(/images/posts/cover_java12.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By ErgouTree</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.5</a></div><div class="footer_custom_text" data-runtime-start="2025-03-19T00:00:00+08:00">忘れたくない思い、ありますか？ <br><span id="realtime_duration" style="font-family: monospace;"></span><br><a href="https://icp.gov.moe/?keyword=20257009" target="_blank">萌ICP备20257009号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="theme-toggle" type="button" title="切换到深色模式" aria-label="切换到深色模式" aria-pressed="false"><svg class="theme-icon theme-icon-sun" width="25" height="25" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon-sun"></use></svg><svg class="theme-icon theme-icon-moon" width="25" height="25" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon-moon"></use></svg></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button><button id="ichigoori-toggle" type="button" aria-label="显示人物" aria-pressed="false" aria-controls="ichigoori-widget"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><use href="/images/live2d/icons/sprite.svg#cat"></use></svg></button><button id="wallpaper-mode" type="button" title="切换为一图流背景" aria-label="切换为一图流背景" aria-pressed="false"><i class="fas fa-panorama" aria-hidden="true"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="chat-btn" type="button" title="聊天" style="display:none"><i class="fas fa-comment"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = '/js/vendor/mathjax/tex-mml-chtml.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.promise.then(() => {
+        MathJax.typesetClear()
+        MathJax.texReset()
+        return MathJax.typesetPromise()
+      }).catch(console.error)
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script><script>(() => {
+  const loadMermaid = () => {
+    document.querySelectorAll('#article-container pre > code.mermaid, #article-container pre > code.language-mermaid').forEach(code => {
+      const source = document.createElement('pre'); source.className = 'mermaid-src'; source.hidden = true; source.textContent = code.textContent;
+      const wrap = document.createElement('div'); wrap.className = 'mermaid-wrap'; wrap.append(source); code.parentNode.replaceWith(wrap);
+    });
+    const nodes = [...document.querySelectorAll('#article-container .mermaid-wrap')];
+    if (!nodes.length) return;
+    const render = () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default';
+      window.blogMermaidModule ||= import('/js/vendor/mermaid/mermaid.esm.min.mjs');
+      window.blogMermaidQueue = (window.blogMermaidQueue || Promise.resolve()).catch(() => {}).then(async () => {
+        const { default: mermaid } = await window.blogMermaidModule;
+        mermaid.initialize({startOnLoad:false, securityLevel:'strict', theme});
+        for (const node of nodes) {
+          if (!node.isConnected) continue;
+          const source = node.querySelector('.mermaid-src') || node.firstElementChild;
+          if (!source) continue;
+          source.hidden = true;
+          let output = node.querySelector('.diagram-output');
+          if (!output) { output = document.createElement('div'); output.className = 'diagram-output'; node.append(output); }
+          try {
+            const id = 'diagram-' + crypto.randomUUID();
+            const {svg, bindFunctions} = await mermaid.render(id, source.textContent);
+            if (node.isConnected) { output.innerHTML = svg; bindFunctions?.(output); }
+          } catch (error) { output.textContent = '图表无法渲染：' + error.message; console.error(error); }
+        }
+      });
+    };
+    btf.addGlobalFn('themeChange', render, 'mermaid'); render();
+  };
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid');
+  window.pjax || document.readyState !== 'loading' ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid, {once:true});
+})();</script><script>(() => {
+  const applyThemeDefaultsConfig = theme => {
+    if (theme === 'dark-mode') {
+      Chart.defaults.color = "rgba(255, 255, 255, 0.8)"
+      Chart.defaults.borderColor = "rgba(255, 255, 255, 0.2)"
+      Chart.defaults.scale.ticks.backdropColor = "transparent"
+    } else {
+      Chart.defaults.color = "rgba(0, 0, 0, 0.8)"
+      Chart.defaults.borderColor = "rgba(0, 0, 0, 0.1)"
+      Chart.defaults.scale.ticks.backdropColor = "transparent"
+    }
+  }
+
+  // Recursively traverse the config object and automatically apply theme-specific color schemes
+  const applyThemeConfig = (obj, theme) => {
+    if (typeof obj !== 'object' || obj === null) return
+
+    Object.keys(obj).forEach(key => {
+      const value = obj[key]
+      // If the property is an object and has theme-specific options, apply them
+      if (typeof value === 'object' && value !== null) {
+        if (value[theme]) {
+          obj[key] = value[theme] // Apply the value for the current theme
+        } else {
+          // Recursively process child objects
+          applyThemeConfig(value, theme)
+        }
+      }
+    })
+  }
+
+  const runChartJS = ele => {
+    window.loadChartJS = true
+
+    Array.from(ele).forEach((item, index) => {
+      const chartSrc = item.firstElementChild
+      const chartID = item.getAttribute('data-chartjs-id') || ('chartjs-' + index) // Use custom ID or default ID
+      const width = item.getAttribute('data-width')
+      const existingCanvas = document.getElementById(chartID)
+
+      // If a canvas already exists, remove it to avoid rendering duplicates
+      if (existingCanvas) {
+          existingCanvas.parentNode.remove()
+      }
+
+      const chartDefinition = chartSrc.textContent
+      const canvas = document.createElement('canvas')
+      canvas.id = chartID
+
+      const div = document.createElement('div')
+      div.className = 'chartjs-wrap'
+
+      if (width) {
+        div.style.width = width
+      }
+
+      div.appendChild(canvas)
+      chartSrc.insertAdjacentElement('afterend', div)
+
+      const ctx = document.getElementById(chartID).getContext('2d')
+
+      const config = JSON.parse(chartDefinition)
+
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark-mode' : 'light-mode'
+
+      // Set default styles (initial setup)
+      applyThemeDefaultsConfig(theme)
+
+      // Automatically traverse the config and apply dual-mode color schemes
+      applyThemeConfig(config, theme)
+
+      new Chart(ctx, config)
+    })
+  }
+
+  const loadChartJS = () => {
+    const chartJSEle = document.querySelectorAll('#article-container .chartjs-container')
+    if (chartJSEle.length === 0) return
+
+    window.loadChartJS ? runChartJS(chartJSEle) : btf.getScript('https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js').then(() => runChartJS(chartJSEle))
+  }
+
+  // Listen for theme change events
+  btf.addGlobalFn('themeChange', loadChartJS, 'chartjs')
+  btf.addGlobalFn('encrypt', loadChartJS, 'chartjs')
+
+  window.pjax ? loadChartJS() : document.addEventListener('DOMContentLoaded', loadChartJS)
+})()</script><script>(function() {
+  const abcjsInit = function() {
+    const abcjsFn = function() {
+      setTimeout(function() {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.dataset.abcRendered) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.textContent, options)
+          ele.dataset.abcRendered = 'true'
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("/js/vendor/abcjs-basic-min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script><script id="comment-media-config" type="application/json">{"api":"https://ergoutree-comments.ergoutree-hexo.workers.dev","manifest":"/comment-media/stickers.json","purifier":"/js/vendor/purify.min.js","repo":"ergou10086/HexoComment","maxFileBytes":5242880,"maxFiles":4,"page":"posts/51601.html"}</script><script src="/js/comment-media.js" defer="defer"></script><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+  // Render per page: a cached partial would reuse another page's Issue number.
+  const legacyIssue = null
+  const getUtterancesTheme = theme => theme === 'dark' ? 'github-dark' : 'github-light'
+
+  const loadUtterances = (el = document, key) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyUtterances = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const config = {
+      src: 'https://utteranc.es/client.js',
+      repo: 'ergou10086/HexoComment',
+      theme: getUtterancesTheme(document.documentElement.getAttribute('data-theme')),
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...(legacyIssue && !isShuoshuo
+        ? { 'issue-number': legacyIssue }
+        : { 'issue-term': isShuoshuo ? key : (option && option['issue-term']) || 'pathname' })
+    }
+
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => ele.setAttribute(key, value))
+    const wrap = el.querySelector('#utterances-wrap')
+    wrap.replaceChildren()
+    if (!isShuoshuo) {
+      const status = document.createElement('p')
+      status.className = 'comment-loading'
+      status.setAttribute('role', 'status')
+      status.textContent = '正在加载评论……'
+      wrap.appendChild(status)
+      let timer
+      const cleanup = () => {
+        clearTimeout(timer)
+        window.removeEventListener('message', ready)
+      }
+      const ready = event => {
+        if (event.origin !== 'https://utteranc.es' || event.source !== wrap.querySelector('iframe')?.contentWindow) return
+        if (event.data?.type !== 'resize' || !(event.data.height > 0)) return
+        cleanup()
+        status.remove()
+      }
+      const failed = () => {
+        if (!wrap.isConnected || !status.isConnected) return
+        status.textContent = '评论暂时无法加载。你可以 '
+        const direct = document.createElement('a')
+        direct.href = 'https://github.com/ergou10086/HexoComment/issues' + (legacyIssue ? '/' + legacyIssue : '')
+        direct.textContent = '在 GitHub 阅读或发表评论'
+        direct.target = '_blank'
+        direct.rel = 'noopener noreferrer'
+        const login = document.createElement('a')
+        login.href = 'https://api.utteranc.es/authorize?' + new URLSearchParams({ redirect_uri: location.href })
+        login.textContent = '登录 GitHub 后重试'
+        const retry = document.createElement('button')
+        retry.type = 'button'
+        retry.textContent = '重新加载'
+        retry.addEventListener('click', () => { cleanup(); loadUtterances(el, key) }, { once: true })
+        status.append(direct, document.createTextNode('，或 '), login, document.createTextNode('。'), retry)
+      }
+      window.addEventListener('message', ready)
+      timer = setTimeout(failed, 15000)
+      ele.onerror = failed
+      btf.addGlobalFn('pjaxSend', cleanup, 'utterances-loading')
+    }
+    wrap.appendChild(ele)
+  }
+
+  const changeUtterancesTheme = theme => {
+    const iframe = document.querySelector('#utterances-wrap iframe')
+    if (iframe) {
+      const message = {
+        type: 'set-theme',
+        theme: getUtterancesTheme(theme)
+      };
+      iframe.contentWindow.postMessage(message, 'https://utteranc.es')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeUtterancesTheme, 'utterances')
+
+  if (true && !isShuoshuo) {
+    const legacy = document.getElementById('comments-legacy')
+    const loadLegacy = () => {
+      if (legacy?.open && !document.querySelector('#utterances-wrap')?.children.length) loadUtterances()
+    }
+    legacy?.addEventListener('toggle', loadLegacy)
+    loadLegacy()
+    return
+  }
+
+  if (isShuoshuo) {
+    'Utterances' === 'Utterances'
+      ? window.shuoshuoComment = { loadComment: loadUtterances }
+      : window.loadOtherComment = loadUtterances
+    return
+  }
+  
+  if ('Utterances' === 'Utterances' || !false) {
+    if (false) btf.loadComment(document.getElementById('utterances-wrap'), loadUtterances)
+    else loadUtterances()
+  } else {
+    window.loadOtherComment = loadUtterances
+  }
+})()</script></div><script src="/images/live2d/live2d.js?v=secondary-v4" defer data-pjax></script><div class="aplayer no-destroy" data-id="13587761608" data-server="netease" data-type="playlist" data-fixed="true" data-autoplay="false" data-lrcType="-1"> </div><script src="/js/sun_moon.js" defer></script><script src="/scripts/realtime.js"></script><script src="/scripts/random.js"></script><script src="/scripts/weather.js"></script><script src="/js/site-stats.js"></script><script src="/js/sidebar-cards.js"></script><script src="/js/visitmap.js"></script><script src="/js/gallery-mosaic.js"></script><script src="/js/taxonomy.js"></script><script>if(window.location.pathname.includes('/viewpoint/')){function loadViewpointScripts(){var loadScript=function(src,callback){var s=document.createElement('script');s.src=src;s.async=false;s.defer=false;s.onload=function(){console.log('脚本加载成功:',src);setTimeout(function(){if(callback)callback();},100);};s.onerror=function(){console.error('脚本加载失败:',src);setTimeout(function(){if(callback)callback();},100);};document.body.appendChild(s);};loadScript('/scripts/viewpoint/math.js',function(){console.log('math.js 加载完成, math:',typeof math);loadScript('/scripts/viewpoint/katex.min.js',function(){console.log('katex.min.js 加载完成, katex:',typeof katex);loadScript('/scripts/viewpoint/sweetalert2@11.js',function(){console.log('sweetalert2@11.js 加载完成, Swal:',typeof Swal,'Sweetalert2:',typeof Sweetalert2);if(typeof Swal==='undefined'&&typeof Sweetalert2!=='undefined'){window.Swal=window.Sweetalert2;console.log('已设置 Swal 别名');}loadScript('/scripts/viewpoint/main.js',function(){console.log('Viewpoint 页面所有脚本加载完成');});});});});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',loadViewpointScripts);}else{loadViewpointScripts();}}</script><script>if(window.location.pathname.includes('/littleGame/')){function loadLittleGameScripts(){var load=function(src,cb){var s=document.createElement('script');s.src=src;s.async=false;s.defer=false;s.onload=function(){if(cb)cb();};document.body.appendChild(s);};load('/scripts/littleGame/2048.js',function(){load('/scripts/littleGame/extra-games.js');});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',loadLittleGameScripts);}else{loadLittleGameScripts();}}</script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script>(() => {
+  window.ChatraID = '4bzb546NSBoJcrNyu'
+  window.Chatra = window.Chatra || function() {
+    (window.Chatra.q = window.Chatra.q || []).push(arguments)
+  }
+
+  btf.getScript('https://call.chatra.io/chatra.js').then(() => {
+    const isChatBtn = true
+    const isChatHideShow = true
+
+    if (isChatBtn) {
+      const close = () => {
+        Chatra('minimizeWidget')
+        Chatra('hide')
+      }
+
+      const open = () => {
+        Chatra('openChat', true)
+        Chatra('show')
+      }
+
+      window.ChatraSetup = { startHidden: true }
+    
+      window.chatBtnFn = () => document.getElementById('chatra').classList.contains('chatra--expanded') ? close() : open()
+
+      document.getElementById('chat-btn').style.display = 'block'
+    } else if (isChatHideShow) {
+      window.chatBtn = {
+        hide: () => Chatra('hide'),
+        show: () => Chatra('show')
+      }
+    }
+  })
+})()</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/metingjs/dist/Meting.min.js"></script><script>(() => {
+  const destroyAplayer = () => {
+    if (window.aplayers) {
+      for (let i = 0; i < window.aplayers.length; i++) {
+        if (!window.aplayers[i].options.fixed) {
+          window.aplayers[i].destroy()
+        }
+      }
+    }
+  }
+
+  const runMetingJS = () => {
+    typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+  }
+
+  btf.addGlobalFn('pjaxSend', destroyAplayer, 'destroyAplayer')
+  btf.addGlobalFn('pjaxComplete', loadMeting, 'runMetingJS')
+})()</script><script src="https://cdn.jsdelivr.net/npm/pjax/pjax.min.js"></script><script>(() => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","meta[name=\"description\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([href="/music/"]):not([href="/viewpoint/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => fn())
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || item.innerHTML || ""
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    if (e.request.status === 404) {
+      const usePjax = true
+      true 
+        ? (usePjax ? pjax.loadUrl('/404.html') : window.location.href = '/404.html')
+        : window.location.href = e.request.responseURL
+    }
+  })
+})()</script><script src="/js/fps-display.js"></script><script src="/js/post-share.js" defer></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --><script data-pjax>
+  function butterfly_swiper_injector_config(){
+    var parent_div_git = document.getElementById('recent-posts');
+    var item_html = '<div class="recent-post-item" style="height: auto;width: 100%"><div class="blog-slider swiper-container-fade swiper-container-horizontal" id="swiper_container"><div class="blog-slider__wrp swiper-wrapper" style="transition-duration: 0ms;"><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/7844.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_database.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-14</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/7844.html&quot;);" href="javascript:void(0);" alt="">MySQL part2——结构化查询语言SQL</a><div class="blog-slider__text">SQL基本很常用的语句都在这里了，本质上是当初为了应付数据库考试整理的，后来发现还蛮有用的很方便查常用的语句</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/7844.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/39918.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java4.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-22</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/39918.html&quot;);" href="javascript:void(0);" alt="">SpringBoot part0?INF-SpringBoot这个框架都需要学习什么</a><div class="blog-slider__text">主要围绕Spring Boot中重要知识来简洁或详细的说明，其中部分不够完全，持续更新</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/39918.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/42179.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java11.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-15</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/42179.html&quot;);" href="javascript:void(0);" alt="">关于Lombok在高版本IDEA中注解处理不生效的问题解决</a><div class="blog-slider__text">基本上是彻底的解决了用 IDEA 新建 Spring Boot 项目时候会产生的 Lombok 注解处理失效的各种问题</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/42179.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/40344.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_实用.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-05</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/40344.html&quot;);" href="javascript:void(0);" alt="">个人向galgame原声带或相关音乐整理及其资源</a><div class="blog-slider__text">整理了我喜欢的galgame ost或者衍生的音乐专辑，部分资源是自己扒盘扒下来的，部分来自鸟白岛放映厅</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/40344.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/6458.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_math.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-17</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/6458.html&quot;);" href="javascript:void(0);" alt="">对书上证明样本方差是总体方差的无偏估计量的解析</a><div class="blog-slider__text">对书上证明样本方差是总体方差的无偏估计量的解析，高等教育出版社-华科大版本</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/6458.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/12811.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_alog.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-04-24</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/12811.html&quot;);" href="javascript:void(0);" alt="">第十五届蓝桥杯Java国赛B组D题-园丁题解</a><div class="blog-slider__text">第十五届蓝桥杯Java国赛B组D题-园丁题解，该题解已经发布到洛谷社区中并且被全站推荐</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/12811.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/27893.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java4.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-04-29</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/27893.html&quot;);" href="javascript:void(0);" alt="">操作系统之处理机的死锁部分概述</a><div class="blog-slider__text">对操作系统之处理机的死锁部分知识的总结，包括代码复现</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/27893.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/28134.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_lb.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-09</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/28134.html&quot;);" href="javascript:void(0);" alt="">Little Busters!EX游戏攻略</a><div class="blog-slider__text">整理了一份详细清晰的Little Busters！EX的游戏攻略，因为我自己也在推，就顺手整理了一份方便查阅的md文档</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/28134.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/9323.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java9.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-16</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/9323.html&quot;);" href="javascript:void(0);" alt="">Spring Boot中使用Hibernate框架</a><div class="blog-slider__text">对学习完Hibernate的应用部分，主要围绕Spring Boot中使用Hibernate框架，建议学习完 Hibernate 框架再看</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/9323.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div></div><div class="blog-slider__pagination swiper-pagination-clickable swiper-pagination-bullets"></div></div></div>';
+    console.log('已挂载butterfly_swiper')
+    parent_div_git.insertAdjacentHTML("afterbegin",item_html)
+    }
+  var elist = 'undefined'.split(',');
+  var cpage = location.pathname;
+  var epage = '/';
+  var flag = 0;
+
+  for (var i=0;i<elist.length;i++){
+    if (cpage.includes(elist[i])){
+      flag++;
+    }
+  }
+
+  if ((epage ==='all')&&(flag == 0)){
+    butterfly_swiper_injector_config();
+  }
+  else if (epage === cpage){
+    butterfly_swiper_injector_config();
+  }
+  </script><script defer src="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiper.min.js"></script><script defer data-pjax src="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiper_init.js"></script><!-- hexo injector body_end end --></body></html>

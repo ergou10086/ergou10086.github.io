@@ -1,0 +1,2639 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light" data-wallpaper-mode="split" data-wallpaper-home="false" data-wallpaper-active="false"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><script>(()=>{const c={"defaultMode":"split","firstImage":"bg4.mp4","intervalSeconds":300,"transitionMs":800,"preloadLeadSeconds":20,"respectReducedMotion":true,"saveDataPosterOnly":true,"isHome":false,"images":[{"id":"bg.png","kind":"image","desktop":"/images/bg/optimized/bg-bd33e3ce30cc86-desktop.webp","mobile":"/images/bg/optimized/bg-bd33e3ce30cc86-mobile.webp","poster":"/images/bg/optimized/bg-bd33e3ce30cc86-desktop.webp","desktopWidth":2560,"mobileWidth":960,"position":"50% 50%","duration":null,"originalBytes":5139739,"desktopBytes":302132,"mobileBytes":88738},{"id":"bg2.jpg","kind":"image","desktop":"/images/bg/optimized/bg2-e4715d5e9daf96-desktop.webp","mobile":"/images/bg/optimized/bg2-e4715d5e9daf96-mobile.webp","poster":"/images/bg/optimized/bg2-e4715d5e9daf96-desktop.webp","desktopWidth":2560,"mobileWidth":960,"position":"50% 50%","duration":null,"originalBytes":10918841,"desktopBytes":266840,"mobileBytes":72478},{"id":"bg3.gif","kind":"video","desktop":"/images/bg/optimized/bg3-61a283eeee6a64-desktop.mp4","mobile":"/images/bg/optimized/bg3-61a283eeee6a64-mobile.mp4","poster":"/images/bg/optimized/bg3-61a283eeee6a64-poster.webp","desktopWidth":1920,"mobileWidth":960,"position":"50% 50%","duration":15,"originalBytes":89164487,"desktopBytes":3931611,"mobileBytes":1077943},{"id":"bg4.mp4","kind":"video","desktop":"/images/bg/optimized/bg4-42e7200c64e75f-desktop.mp4","mobile":"/images/bg/optimized/bg4-42e7200c64e75f-mobile.mp4","poster":"/images/bg/optimized/bg4-42e7200c64e75f-poster.webp","desktopWidth":1920,"mobileWidth":960,"position":"50% 50%","duration":30,"originalBytes":207425782,"desktopBytes":26066067,"mobileBytes":6623490},{"id":"bg5.gif","kind":"video","desktop":"/images/bg/optimized/bg5-5416db4f8c9e72-desktop.mp4","mobile":"/images/bg/optimized/bg5-5416db4f8c9e72-mobile.mp4","poster":"/images/bg/optimized/bg5-5416db4f8c9e72-poster.webp","desktopWidth":1696,"mobileWidth":960,"position":"50% 50%","duration":30,"originalBytes":123463815,"desktopBytes":22249450,"mobileBytes":4111996},{"id":"bg6.mp4","kind":"video","desktop":"/images/bg/optimized/bg6-895ad276f8cba1-ba54440-desktop.mp4","mobile":"/images/bg/optimized/bg6-895ad276f8cba1-ba54440-mobile.mp4","poster":"/images/bg/optimized/bg6-895ad276f8cba1-ba54440-poster.webp","desktopWidth":1920,"mobileWidth":960,"position":"50% 50%","duration":266.033333,"originalBytes":159741584,"desktopBytes":45524136,"mobileBytes":26464376}]};let p={};try{p=JSON.parse(localStorage.getItem('ergoutree-wallpaper')||'{}')}catch(e){}const h=document.documentElement,m=['split','unified'].includes(p.mode)?p.mode:c.defaultMode;const a=c.images.find(x=>x.id===p.image)||c.images.find(x=>x.id===c.firstImage)||c.images[0];h.dataset.wallpaperMode=m;h.dataset.wallpaperHome=String(c.isHome);h.dataset.wallpaperActive=String(c.isHome||m==='unified');h.style.setProperty('--wallpaper-transition',c.transitionMs+'ms');c.initialId=a.id;c.initialMode=m;window.__SITE_WALLPAPER__=c;if(c.isHome||m==='unified'){const u=a.kind==='video'?a.poster:(matchMedia('(max-width:768px)').matches?a.mobile:a.desktop);h.style.setProperty('--wallpaper-start','url('+JSON.stringify(u)+')');const l=document.createElement('link');l.rel='preload';l.as='image';l.href=u;l.fetchPriority='high';document.head.appendChild(l)}})();</script><link rel="stylesheet" href="/css/backgrounds.css"><script src="/js/backgrounds.js" defer></script><title>大模型基础 part2—大模型API调用工程和LLM评测 | ErgouTree's Blog</title><meta name="author" content="ErgouTree"><meta name="copyright" content="ErgouTree"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="大模型 API 调用工程 一次生产级 LLM 调用包含哪些阶段 调用大模型似乎只是构造请求、发送 HTTP 请求，再读取模型返回的结果。但在实际的生产环境中，一次 LLM 调用实际上是一条由业务服务、模型调用组件和模型提供商共同完成的。 一般情况下，我们说一次模型 API 请求就是指的是向模型服务发起的一次推理调用。一次完整的业务请求指的是更完整的部分，包括可能不止一次的模型调用，上">
+<meta property="og:type" content="article">
+<meta property="og:title" content="大模型基础 part2—大模型API调用工程和LLM评测">
+<meta property="og:url" content="https://www.ergoutreegal.cn/posts/63561.html">
+<meta property="og:site_name" content="ErgouTree&#39;s Blog">
+<meta property="og:description" content="大模型 API 调用工程 一次生产级 LLM 调用包含哪些阶段 调用大模型似乎只是构造请求、发送 HTTP 请求，再读取模型返回的结果。但在实际的生产环境中，一次 LLM 调用实际上是一条由业务服务、模型调用组件和模型提供商共同完成的。 一般情况下，我们说一次模型 API 请求就是指的是向模型服务发起的一次推理调用。一次完整的业务请求指的是更完整的部分，包括可能不止一次的模型调用，上">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.ergoutreegal.cn/images/posts/cover_java9.jpg">
+<meta property="article:published_time" content="2026-11-17T07:26:45.000Z">
+<meta property="article:modified_time" content="2026-11-17T11:31:07.658Z">
+<meta property="article:author" content="ErgouTree">
+<meta property="article:tag" content="大语言模型">
+<meta property="article:tag" content="基础知识">
+<meta property="article:tag" content="学习笔记">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.ergoutreegal.cn/images/posts/cover_java9.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "大模型基础 part2—大模型API调用工程和LLM评测",
+  "url": "https://www.ergoutreegal.cn/posts/63561.html",
+  "image": "https://www.ergoutreegal.cn/images/posts/cover_java9.jpg",
+  "datePublished": "2026-11-17T07:26:45.000Z",
+  "dateModified": "2026-11-17T11:31:07.658Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ErgouTree",
+      "url": "https://github.com/ergou10086"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/pi.ico"><link rel="canonical" href="https://www.ergoutreegal.cn/posts/63561.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//hm.baidu.com"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?https://hm.baidu.com/hm.js?a6ab1b78e2c6320b664f31e8b9bf0e36";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+btf.addGlobalFn('pjaxComplete', () => {
+  _hmt.push(['_trackPageview',window.location.pathname])
+}, 'baidu_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"簡"},
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '大模型基础 part2—大模型API调用工程和LLM评测',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css"><link rel="stylesheet" href="/css/littleGame.css"><link rel="stylesheet" href="/css/weather.css"><link rel="stylesheet" href="/css/sidebar-cards.css"><link rel="stylesheet" href="/css/gallery-mosaic.css"><link rel="stylesheet" href="/css/site-extras.css"><link rel="stylesheet" href="/css/taxonomy.css"><link rel="stylesheet" href="/css/navigation.css"><link rel="stylesheet" href="/css/comment-media.css"><svg aria-hidden="true" style="position:absolute; overflow:hidden; width:0; height:0"><symbol id="icon-sun" viewBox="0 0 1024 1024"><path d="M960 512l-128 128v192h-192l-128 128-128-128H192v-192l-128-128 128-128V192h192l128-128 128 128h192v192z" fill="#FFD878" p-id="8420"></path><path d="M736 512a224 224 0 1 0-448 0 224 224 0 1 0 448 0z" fill="#FFE4A9" p-id="8421"></path><path d="M512 109.248L626.752 224H800v173.248L914.752 512 800 626.752V800h-173.248L512 914.752 397.248 800H224v-173.248L109.248 512 224 397.248V224h173.248L512 109.248M512 64l-128 128H192v192l-128 128 128 128v192h192l128 128 128-128h192v-192l128-128-128-128V192h-192l-128-128z" fill="#4D5152" p-id="8422"></path><path d="M512 320c105.888 0 192 86.112 192 192s-86.112 192-192 192-192-86.112-192-192 86.112-192 192-192m0-32a224 224 0 1 0 0 448 224 224 0 0 0 0-448z" fill="#4D5152" p-id="8423"></path></symbol><symbol id="icon-moon" viewBox="0 0 1024 1024"><path d="M611.370667 167.082667a445.013333 445.013333 0 0 1-38.4 161.834666 477.824 477.824 0 0 1-244.736 244.394667 445.141333 445.141333 0 0 1-161.109334 38.058667 85.077333 85.077333 0 0 0-65.066666 135.722666A462.08 462.08 0 1 0 747.093333 102.058667a85.077333 85.077333 0 0 0-135.722666 65.024z" fill="#FFB531" p-id="11345"></path><path d="M329.728 274.133333l35.157333-35.157333a21.333333 21.333333 0 1 0-30.165333-30.165333l-35.157333 35.157333-35.114667-35.157333a21.333333 21.333333 0 0 0-30.165333 30.165333l35.114666 35.157333-35.114666 35.157334a21.333333 21.333333 0 1 0 30.165333 30.165333l35.114667-35.157333 35.157333 35.157333a21.333333 21.333333 0 1 0 30.165333-30.165333z" fill="#030835" p-id="11346"></path></symbol></svg><link rel="stylesheet" href="/css/custom.css"><!-- hexo injector head_end start --><link rel="stylesheet" href="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiper.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiperstyle.css" media="print" onload="this.media='all'"><!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"></head><body><script>window.paceOptions = {
+  restartOnPushState: false
+}
+
+btf.addGlobalFn('pjaxSend', () => {
+  Pace.restart()
+}, 'pace_restart')
+
+</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/themes/blue/pace-theme-minimal.css"/><script src="https://cdn.jsdelivr.net/npm/pace-js/pace.min.js"></script><div id="site-wallpaper" aria-hidden="true"><noscript><img class="wallpaper-media" src="/images/bg/optimized/bg4-42e7200c64e75f-poster.webp" alt=""></noscript></div><div id="web_bg" style="background: linear-gradient(20deg, #0062be, #925696, #cc426e, #fb0347);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/arp.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">371</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">246</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">65</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/series/"><i class="fa-fw fas fa-layer-group"></i><span> Series</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/gallery/"><i class="fa-fw fas fa-images"></i><span> Gallery</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/games/"><i class="fa-fw fas fa-trophy"></i><span> GalGame</span></a></li><li><a class="site-page child" href="/video/"><i class="fa-fw fas fa-video"></i><span> Video</span></a></li><li><a class="site-page child" href="/viewpoint/"><i class="fa-fw fas fa-calculator"></i><span> ViewPoint</span></a></li><li><a class="site-page child" href="/littleGame/"><i class="fa-fw fas fa-thumbs-up"></i><span> littleGame</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div><div class="menus_item"><a class="site-page" href="/random/"><i class="fa-fw fas fa-shuffle"></i><span> Random</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/images/posts/cover_java9.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/" data-wallpaper-next=""><span class="site-name">ErgouTree's Blog</span></a><a class="nav-page-title" href="/"><span class="site-name">大模型基础 part2—大模型API调用工程和LLM评测</span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/series/"><i class="fa-fw fas fa-layer-group"></i><span> Series</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-list"></i><span> List</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/gallery/"><i class="fa-fw fas fa-images"></i><span> Gallery</span></a></li><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></li><li><a class="site-page child" href="/games/"><i class="fa-fw fas fa-trophy"></i><span> GalGame</span></a></li><li><a class="site-page child" href="/video/"><i class="fa-fw fas fa-video"></i><span> Video</span></a></li><li><a class="site-page child" href="/viewpoint/"><i class="fa-fw fas fa-calculator"></i><span> ViewPoint</span></a></li><li><a class="site-page child" href="/littleGame/"><i class="fa-fw fas fa-thumbs-up"></i><span> littleGame</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> About</span></a></div><div class="menus_item"><a class="site-page" href="/random/"><i class="fa-fw fas fa-shuffle"></i><span> Random</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">大模型基础 part2—大模型API调用工程和LLM评测<a class="post-edit-link" href="https://github.com/ergou10086/ergou10086.github.io/edit/main/source/_posts/_posts/大模型基础part2—大模型API调用工程和LLM评测.md" title="编辑" target="_blank"><i class="fas fa-pencil-alt"></i></a></h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-17T07:26:45.000Z" title="发表于 2026-11-17 15:26:45">2026-11-17</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-17T11:31:07.658Z" title="更新于 2026-11-17 19:31:07">2026-11-17</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80/">大模型基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">25.7k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>80分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="大模型-api-调用工程">大模型 API 调用工程</h2>
+<h3 id="一次生产级-llm-调用包含哪些阶段">一次生产级 LLM
+调用包含哪些阶段</h3>
+<p>调用大模型似乎只是构造请求、发送 HTTP
+请求，再读取模型返回的结果。但在实际的生产环境中，一次 LLM
+调用实际上是一条由业务服务、模型调用组件和模型提供商共同完成的。</p>
+<p>一般情况下，我们说一次模型 API
+请求就是指的是向模型服务发起的一次推理调用。一次完整的业务请求指的是更完整的部分，包括可能不止一次的模型调用，上下文处理，工具执行，结果处理等内容。</p>
+<p>整体上，大概上</p>
+<pre><code class="highlight mermaid">flowchart TD
+    A[&quot;用户或业务系统发起请求&quot;] --&gt; B[&quot;接入处理：鉴权、校验、链路标识&quot;]
+    B --&gt; C[&quot;上下文组装：系统指令、历史、业务数据&quot;]
+    C --&gt; D[&quot;调用决策：模型、参数、Token 预算&quot;]
+    D --&gt; E[&quot;通过 SDK / HTTP 发送 API 请求&quot;]
+    E --&gt; F[&quot;模型服务：排队、Prefill、Decode&quot;]
+    F --&gt; G[&quot;接收响应：文本、结构化内容或工具调用&quot;]
+    G --&gt; H&#123;&quot;是否需要应用执行工具？&quot;&#125;
+    H -- &quot;是&quot; --&gt; I[&quot;执行工具、取得结果并加入上下文&quot;]
+    I --&gt; C
+    H -- &quot;否&quot; --&gt; J[&quot;解析、校验并转换为业务结果&quot;]
+    J --&gt; K[&quot;返回客户端并记录调用指标&quot;]</code></pre>
+<p>请求进入与参数的校验</p>
+<ul>
+<li>请求首先进入业务后端。此时后端并不会立即把用户输入原样转发给模型，而是会做一些判断和处理。一般会完成身份鉴权、租户或用户权限校验、输入长度与参数检查，并生成
+<code>requestId</code> 或
+<code>traceId</code>，用于关联后续的检索、模型调用和工具执行日志。</li>
+</ul>
+<p>构建模型输入上下文</p>
+<ul>
+<li>通过校验后，后端需要把业务请求转换成模型能够理解的输入。大模型 API
+接收的通常不只是用户输入的一句话，还可能包含：系统与开发者指令、历史消息、业务上下文、工具与输出约束。</li>
+<li>这一步还需要考虑上下文窗口与 Token
+预算。除了当前问题，历史消息、检索结果和工具定义也会占用输入空间；同时还必须为模型的输出预留足够的容量。通常需要对历史记录和上下文进行截取、摘要，或筛选相关性较高的资料，而不是无限追加内容。</li>
+</ul>
+<p>模型选择与调用前调度</p>
+<ul>
+<li>上下文准备完成后，系统需要决定把请求交给哪个模型，以及怎样执行，以实现动态模型调用。与此同时，调用组件会确定模型参数、最大输出长度、请求超时和成本预算等内容。</li>
+</ul>
+<p>发送 API 请求与模型推理</p>
+<ul>
+<li>后端通过 SDK 或 HTTP
+客户端将请求发送到模型提供商，通常需要携带鉴权信息、模型标识、消息内容以及相应的生成参数。对于业务后端来说，这本质上是一次远程服务调用</li>
+<li>LLM
+调用的耗时不仅有网络开销，还包括模型侧的等待、输入处理和输出生成。任务复杂情况、输入上下文的长度、模型规模以及最终生成的
+Token 数量，都会影响实际延迟。</li>
+</ul>
+<p>接收响应并识别模型的结束状态</p>
+<ul>
+<li>模型开始产生输出后，可以同步返回和流式返回。而且一个模型响应往往不仅包含文本，还可能带有输出类型、结束原因、Token
+用量，以及提供商返回的请求标识等信息。</li>
+<li>对于这里，请求成功和业务结果完整完成是两码事。因此，后端不能只判断
+HTTP
+状态码，还需要识别模型输出的内容与结束状态，决定下一步应该继续执行还是交付结果。</li>
+</ul>
+<p>按需执行工具并形成多轮调用</p>
+<ul>
+<li>如果模型返回了工具调用请求，业务后端需要根据工具名称与参数，找到对应的业务实现，执行实际操作，再把执行结果提供给模型。</li>
+<li>这样，一次用户请求就可能变成以下形式：模型调用 → 工具执行 →
+模型再次调用 → 最终答复*。</li>
+</ul>
+<p>结果校验与业务交付</p>
+<ul>
+<li>模型返回最终内容后，业务后端需要将其转换成当前业务真正需要的结果。一般要进行格式解析与业务校验后，才能用于数据库更新、接口响应或后续任务。</li>
+</ul>
+<p>调用收尾与可观测性记录</p>
+<ul>
+<li>用户拿到答案，并不意味着后端的工作已经全部结束。生产环境还需要记录本次调用的执行情况用于观测。</li>
+<li>在这里多说一嘴，可观测性的目标是让系统知道请求经历了什么、花费多少、在哪里出现问题。</li>
+</ul>
+<p>总之，</p>
+<ul>
+<li><strong>业务后端负责</strong>：身份与权限、业务数据、上下文组装、结果校验及业务状态管理。</li>
+<li><strong>模型调用层负责</strong>：模型与参数选择、请求发送、响应适配、预算控制和调用观测。</li>
+<li><strong>模型提供商负责</strong>：模型侧请求调度、推理执行、内容生成和模型原始响应。</li>
+</ul>
+<h3 id="同步返回和流式返回">同步返回和流式返回</h3>
+<p>等待模型生成完毕后一次性获取完整响应，或者在模型生成过程中持续接收增量结果，分别称为同步返回和流式返回。</p>
+<h4 id="现代大模型几乎都使用流式返回">现代大模型几乎都使用流式返回</h4>
+<p>非流式调用中，业务后端发送请求后，需要等模型完成本次生成，才能拿到完整响应。模型服务最终返回一个完整的
+JSON 对象，其中可能包含生成内容、结束原因和 Token
+用量等信息。这种方式的主要优势是处理简单、结果边界明确。后端拿到的通常已经是完整内容，可以直接开始处理</p>
+<p>同步调用要等模型生成完全部内容，再一次性返回完整结果。而当系统更关心最终结构化结果的时候，一般会使用非流式调用，因为不需要向用户实时展示生成过程，整个的输出梗完整，能省去很多额外的校验</p>
+<p>流式输出则是边生成边返回，模型每产生一段文本或一个事件，供应商就通过长连接把增量推给调用方。而且这个模式也更符合模型输出的情况，从模型侧看，输出是逐步生成的，那么我跟用户交互的时候，为什么也不逐段的生成呢？</p>
+<p>因此，流失返回能减低
+TTFT<code>（Time to First Token）</code>，即从发起模型请求到收到第一个输出
+Token 的时间，不用等整段回答完成，大幅的增强用户的体验</p>
+<pre><code class="highlight mermaid">sequenceDiagram
+    participant U as 客户端
+    participant B as 业务后端
+    participant M as 模型 API
+    U-&gt;&gt;B: 发送问题
+    B-&gt;&gt;M: 发起流式请求 stream=true
+    M--&gt;&gt;B: 增量事件 1
+    B--&gt;&gt;U: 转发增量内容
+    M--&gt;&gt;B: 增量事件 2
+    B--&gt;&gt;U: 追加显示
+    M--&gt;&gt;B: 后续增量事件
+    B--&gt;&gt;U: 持续追加
+    M--&gt;&gt;B: 完成事件 / 最终状态
+    B--&gt;&gt;U: 发送结束标记</code></pre>
+<p>流式输出的一段通常由流式协议来控制，而模型的逐个输出通常是逐个 Token
+进行的</p>
+<p>流式返回还需要处理哪些问题</p>
+<ul>
+<li><strong>明确结束状态。</strong> 接收流式内容时，连接建立成功或 HTTP
+状态为
+<code>200</code>，只能说明响应已经开始，应当识别提供商定义的完成事件、失败事件或中断状态。</li>
+<li><strong>处理客户端取消。</strong>用户点击“停止生成”或关闭页面时，后端应尽可能把取消信号向上游传播，结束不再需要的模型请求</li>
+<li><strong>检查代理和网关的缓冲。</strong> 即使模型服务持续输出，如果
+Nginx
+或其他中间层进行了相应缓冲，会把内容缓存到一定大小才转发。因此，部署时要关注响应缓冲、空闲超时和连接保持策略。</li>
+<li><strong>区分中间结果和最终结果。</strong> 流式生成的文本或 JSON
+片段可能尚未闭合，尤其是结构化输出和工具调用参数。通常需要等对应的完成事件或完整参数组装完成后，再进行校验与业务处理。</li>
+</ul>
+<h4 id="ssewebsocket-和-http-chunked-这三种流式协议怎么选">SSE、WebSocket 和
+HTTP chunked 这三种流式协议怎么选</h4>
+<p>讨论 LLM 流式传输时，经常会同时提到 SSE、WebSocket 和 HTTP
+chunked，但它们严格来说并不是三个处于同一层级的协议。</p>
+<ul>
+<li>SSE（Server-Sent Events）：浏览器原生 <code>EventSource</code>，基于
+HTTP 的服务端单向事件推送机制</li>
+<li>WebSocket：建立持久连接后的双向通信协议，客户端与服务端都可以主动发送消息。</li>
+<li>HTTP chunked：HTTP/1.1
+的分块传输编码，解决响应体长度未知时如何逐块传输的问题；它本身不定义业务语义。</li>
+</ul>
+<p>一般情况下，LLM 的流式返回中，SSE 是最常见的选择，因为符合 LLM
+的业务情况，尤其适合“用户提交一次问题，服务端持续返回生成内容”的场景，因为在一次
+LLM 请求中，大多数情况下是服务端向你发送事件。</p>
+<p>而且 SSE
+适合文本流，它的实现和使用还很简单，浏览器端几行代码就能接收事件，服务端按
+<code>data:</code> 一段段写出去即可。对于普通的 AI
+聊天、文本续写、内容生成，<strong>SSE
+通常是默认优先考虑的方案</strong>。</p>
+<p>客户端发起一次 HTTP 请求，服务端在同一个响应中持续推送事件。SSE
+通常通过 HTTP 响应承载，媒体类型是
+<code>text/event-stream</code>，消息格式是一份 UTF-8
+文本事件流。每个事件由若干行字段组成，事件使用 <code>event:</code> 和
+<code>data:</code>
+等字段描述，两个换行符用于分隔事件。例如，业务后端可以定义如下事件格式：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">event: delta</span><br><span class="line">data: &#123;&quot;text&quot;:&quot;你好&quot;&#125;</span><br><span class="line"></span><br><span class="line">event: delta</span><br><span class="line">data: &#123;&quot;text&quot;:&quot;，有什么可以帮你？&quot;&#125;</span><br><span class="line"></span><br><span class="line">event: done</span><br><span class="line">data: &#123;&quot;status&quot;:&quot;completed&quot;&#125;</span><br></pre></td></tr></table></figure>
+<blockquote>
+<p>Java 侧常见做法是
+<strong><code>Content-Type: text/event-stream</code></strong>，再用响应式流往外推。Spring
+提供了 <code>ServerSentEvent&lt;T&gt;</code></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@GetMapping(value = &quot;/chat/stream&quot;, produces = MediaType.TEXT_EVENT_STREAM_VALUE)</span></span><br><span class="line"><span class="keyword">public</span> Flux&lt;ServerSentEvent&lt;String&gt;&gt; <span class="title function_">stream</span><span class="params">()</span> &#123;</span><br><span class="line"> <span class="keyword">return</span> Flux.interval(Duration.ofMillis(<span class="number">500</span>))</span><br><span class="line">     .map(seq -&gt; ServerSentEvent.&lt;String&gt;builder()</span><br><span class="line">         .id(Long.toString(seq))</span><br><span class="line">         .event(<span class="string">&quot;token&quot;</span>)</span><br><span class="line">         .data(<span class="string">&quot;片段-&quot;</span> + seq)</span><br><span class="line">         .retry(Duration.ofSeconds(<span class="number">3</span>))</span><br><span class="line">         .build());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+</blockquote>
+<p>WebSocket 适合更实时、更复杂的交互。比如语音 Agent
+里，客户端要不断上传音频，服务端要不断返回 ASR、LLM、TTS
+状态，还要支持用户中途打断。这种复杂场景用 WebSocket 更自然。</p>
+<p>它的优势是建立连接后不必为每条消息重新完成一次 HTTP
+请求，也能更自然地处理双向消息；但相应地，需要管理连接生命周期、心跳、状态和异常关闭等问题。</p>
+<p>HTTP chunked 是底层分块机制，作为流式 HTTP
+响应的底层传输机制，完全没有做任何的业务事件协议，需要你自行实现；<code>Transfer-Encoding: chunked</code>
+解决的是 HTTP/1.1
+如何传输未知长度的响应体。在这种模式下，服务端可以持续写入数据块，而不必提前计算完整响应的
+<code>Content-Length</code>。</p>
+<p>一个 chunk 可能只是某个 SSE 事件的一部分，也可能包含多个 SSE
+事件；应用如果选择自定义 HTTP
+流式格式，仍然需要设计明确的消息分隔、完成标记与错误事件。</p>
+<h3 id="错误处理超时重试和幂等">错误处理、超时、重试和幂等</h3>
+<p>这一部分内容都是大模型的高可用的一个方向，就是针对于服务端的高可用方向</p>
+<p>大模型 API
+仍然是远程服务调用，因此网络中断、请求超时、服务端异常、资源限额等问题都会出现。但它比普通接口多了几项需要特别注意的事情：请求是连续且昂贵的；生成过程可能持续很久；而且一次业务请求可能包含多次模型调用和具有副作用的工具操作；输出是不确定的；请求超时并不代表模型没有执行</p>
+<p>很明显，对于大模型的重试更加危险，一次业务请求可能涉及多轮模型调用和工具执行，盲目重试可能产生额外的推理费用，甚至重复执行真实业务操作。因此，这一部分实际上需要解决三个问题：<strong>如何判断错误、哪些错误可以重试，以及重试后如何保证业务结果不会重复产生。</strong></p>
+<p>我们先来了解一下，哪些错误能重试，哪些不能重试，那么思路还是一样的，如果重试是有用的，那么它就有必要，如果重试就算再多次也没作用，那么就不应该重试。如果你是网络断了，供应商有点小问题5xx但不是过载，这种的就可以进行重试。<strong>重试是只针对有可能自行恢复的错误</strong></p>
+<p>一个比较合理的判断过程如下：</p>
+<pre><code class="highlight mermaid">flowchart TD
+    A[&quot;一次 LLM 调用失败&quot;] --&gt; B&#123;&quot;是否为可恢复的故障？&quot;&#125;
+    B -- 否 --&gt; C[&quot;终止并返回明确错误&quot;]
+    B -- 是 --&gt; D&#123;&quot;是否已输出部分结果或执行过副作用？&quot;&#125;
+    D -- 是 --&gt; E[&quot;核对执行状态、已产生的副作用和部分输出&quot;]
+    E --&gt; E2&#123;&quot;是否可以安全地重新执行？&quot;&#125;
+    E2 -- 否 --&gt; H[&quot;停止重试，保留失败或待恢复状态&quot;]
+    E2 -- 是 --&gt; F[&quot;检查剩余时间和重试次数&quot;]
+    D -- 否 --&gt; F
+    F --&gt; G&#123;&quot;仍有重试预算？&quot;&#125;
+    G -- 否 --&gt; H
+    G -- 是 --&gt; I[&quot;等待退避时间，再次请求&quot;]
+    I --&gt; J[&quot;返回结果或继续按策略处理错误&quot;]</code></pre>
+<p>具体的重试的内容，例如重试间隔，这倒是和普通的业务大差不差，通常使用<strong>指数退避与随机抖动</strong>。例如，第一次失败后等待约
+0.5 秒，第二次约 1 秒，第三次约 2
+秒，并设置最大等待时间。随机抖动是为了避免大量客户端同时失败后，又在同一个时间点一起重试，把原本已经繁忙的模型服务压得更重。</p>
+<p>如果服务端提供了
+<code>Retry-After</code>，通常应优先遵守它指示的最低等待时间；避免多重重试导致重试爆炸</p>
+<p>对于错误处理就需要理解，失败发生在哪一层，不能把所有异常统一捕获后都执行一次重试。一般需要根据错误发生的位置和原因，判断它是暂时性故障，还是必须修改请求或业务状态才能解决的问题。</p>
+<p>另外，对于流式响应，HTTP <code>200</code>
+只代表响应已经成功开始。后续仍然可能出现模型错误事件或连接中断，所以<strong>HTTP
+请求成功与模型生成成功，需要分别判断</strong>。</p>
+<p><strong>超时可能没有收到结果，不等于请求没有成功</strong></p>
+<p>假设后端向模型服务发送请求，设置了 30 秒超时。模型实际上在第 31
+秒完成，但后端在第 30
+秒已经放弃等待，那么对后端来说，请求是超时的；对模型服务来说，请求却可能已经执行甚至完成，产生了
+Token 费用。</p>
+<p>从调用方视角，可以将情况分成三类：</p>
+<ul>
+<li><strong>请求尚未发送成功</strong>：例如连接建立前就失败，通常不存在已经执行该请求的风险。</li>
+<li><strong>请求已经发出，但没有收到完整响应</strong>：无法仅凭客户端超时判断服务端是否执行完毕，属于结果未知。</li>
+<li><strong>已经收到部分流式输出后中断</strong>：可以确认请求至少开始生成，但不能把已收到的片段视为完整结果。</li>
+</ul>
+<p>因此，生产环境通常要分别配置连接超时、读取或流空闲超时，以及整个业务调用的总截止时间。前两者控制单次通信，后者则决定整个业务最大能等待多久，包括可能发生的重试。<strong>重试不能无限延长一次用户请求的生命周期。</strong></p>
+<p>但是一般情况下，关于大模型的超时，会设计的很保守。如果很长时间，模型没有任何相应，推理没有任何新的内容，网络长时间无法与大模型联通，这种情况下会超时失败，而例如调用的工具没有给出任何处理这种情况，通常会做显式的处理，而不会直接超时放弃。</p>
+<p>只要有重试，就必须讨论幂等。</p>
+<p>幂等就是防止一次业务操作被执行多次，在大模型里也一样同一个逻辑操作被重复提交，最终产生的业务效果与只执行一次相同。</p>
+<p>例如，Agent 调用 <code>createOrder</code>
+创建订单。工具已经成功把订单写进数据库，但网络恰好中断，Agent
+没有收到成功响应。如果恢复时直接重新执行
+<code>createOrder</code>，就可能创建两张订单。</p>
+<p>大模型中幂等分两个层面：</p>
+<ul>
+<li><strong>模型调用的重复执行</strong>：同一个 Prompt
+再请求一次模型，不保证得到完全一样的文本；也可能再次消耗 Token
+和产生费用。除非模型服务明确提供相应的去重能力，否则不能假设传入相同参数就天然幂等。</li>
+<li><strong>业务工具的重复执行</strong>：例如创建订单、扣款、发送消息、修改数据库。这里需要应用自己保证同一业务操作不会产生重复副作用。</li>
+</ul>
+<p>没错大模型的幂等我们也是用幂等键来做，用于标识<strong>同一次逻辑业务操作</strong>，然后就是非常公式的使用数据库唯一约束配合事务，实现幂等键的原子占用，并持久化执行状态。</p>
+<p>大模型本身的幂等并不是结果一致，只追求的是不重复花钱说白了，那么，大模型本身的调用幂等，就可以使用编排层生成的一个稳定的
+<code>run_id</code>。这个 <code>run_id</code>
+是后续所有模型调用和工具调用的根标识，然后组合其他稳定的 id
+形成大模型调用的幂等键。在模型调用层中， 在每次准备调用模型前，再以
+<code>run_id + step_name</code>
+等的具体步骤的键，去查本地存储，若已有该步骤的模型响应就直接使用。不仅能够做幂等，还能保证中断恢复</p>
+<p>但是呢，主要是涉及的问题就是工具调用，对于涉及外部内容的操作，单靠本地记录仍然不太能保证完整的一致性，这时需要查询外部执行结果。一般情况下，我们会对大模型调用的工具本身做好幂等化，确保大模型调用工具的时候不会有幂等的负担。</p>
+<p>如果工具调用需要额外的幂等呢，这时候用
+<code>run_id + tool_call_id</code> 做副作用去重。模型返回
+<code>tool_call</code> 时，<code>tool_call_id</code>
+是额外传入的一个稳定值。你以 <code>run_id + tool_call_id</code>
+作为幂等键，先查本地执行记录，若已完成，直接返回存储结果，不调用工具。若未完成，调用工具，并将该幂等键作为参数传给工具，由工具在调用外部系统时使用</p>
+<h3 id="限流排队和降级">限流、排队和降级</h3>
+<p>收到供应商 429
+才开始限流，说明系统缺少自己的容量管理。导致给模型提供商整不会了。对于生产级
+LLM
+应用来说，我们不能只考虑请求能不能发出去，还要考虑当前还有多少模型额度、后端能同时承担多少推理请求，以及资源不足时应该优先保障哪些业务。</p>
+<p>限流负责控制进入模型调用链路的请求量；降级则是在原有调用方案不可用、太慢或成本过高时，主动选择一个能力有所取舍、但仍然可接受的服务方案。它们的共同目标是让系统在容量有限或依赖异常时，仍然保持可控的服务质量。</p>
+<p>传统接口经常按 QPS（每秒请求数）或者
+RPM（每分钟请求数）限流，因为多数接口的资源开销相对稳定。但 LLM
+请求之间的成本差异非常大，一次请求消耗的推理资源完全不同。</p>
+<p>因此，模型供应商通常会组合多种额度指标：</p>
+<table>
+<colgroup>
+<col style="width: 30%">
+<col style="width: 31%">
+<col style="width: 37%">
+</colgroup>
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>主要限制什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RPM</strong>（Requests Per Minute）</td>
+<td>每分钟允许的请求数</td>
+<td>请求频率</td>
+</tr>
+<tr>
+<td><strong>TPM</strong>（Tokens Per Minute）</td>
+<td>每分钟允许消耗的 Token 数</td>
+<td>Token 吞吐量</td>
+</tr>
+<tr>
+<td><strong>ITPM / OTPM</strong></td>
+<td>分别限制输入、输出 Token 的速率</td>
+<td>需要分别管理输入和输出负载的模型服务</td>
+</tr>
+<tr>
+<td><strong>并发数</strong>（Concurrency）</td>
+<td>同一时间正在执行的请求数量</td>
+<td>后端连接、内存、执行槽位等资源</td>
+</tr>
+<tr>
+<td><strong>使用量 / 成本预算</strong></td>
+<td>日、月使用额度或费用上限</td>
+<td>长周期资源消耗和成本</td>
+</tr>
+</tbody>
+</table>
+<p>举个例子，假设某个模型的额度为 <code>60 RPM</code> 和
+<code>120,000 TPM</code>。如果每次请求平均消耗
+<code>8,000 Token</code>，即使一分钟只发出 15
+次请求，也可能已经用完这一分钟的 Token 预算；</p>
+<p>而且，<strong>并发数和 RPM
+并不是一回事</strong>。即使一分钟请求数没有超标，如果每个请求都执行得很久，大量流式连接也可能同时占据后端的连接与内存资源。反过来，一个瞬间涌入的大量请求，也可能触发供应商的短时间突发限制，即使按整分钟统计还没有超额。所以说，大模型的限流一般会从很多个角度综合设计，来保证服务的可靠性。</p>
+<p>因此，通常会采用分层限流</p>
+<ul>
+<li><strong>用户 / 租户层</strong>：限制单个用户或租户的调用频率、Token
+用量与预算，避免少数用户占满公共资源。</li>
+<li><strong>业务功能层</strong>：为聊天、文档分析、后台批处理、Agent
+执行等设置不同配额与优先级。交互式请求一般更重视响应延迟，批处理任务则可以适当等待。</li>
+<li><strong>模型 /
+供应商层</strong>：根据具体模型、项目、账号或共享配额池，统一控制向上游发送的请求量和
+Token 消耗。</li>
+<li><strong>实例资源层</strong>：约束当前 Java
+服务可以同时持有的上游调用数量，保护线程、连接池、内存和流式响应资源。</li>
+</ul>
+<p>另外，多个 Spring Boot 实例共同使用同一个 API
+配额时，每个实例只是自己在本地做单独的限流是不够的。假设上游总配额是 100
+RPM，三个实例都认为自己可以发 100 RPM，那么整体流量就可能达到 300
+RPM。共享配额需要通过 Redis
+等集中式机制协调，或在统一的模型网关中管理，这个涉及到的内容更加复杂</p>
+<p>对于大模型，最常见的限流算法还是令牌桶，系统按照一定速率向桶中补充令牌，请求进入时先取得令牌；没有足够令牌，就等待或拒绝。它可以在控制长期平均速率的同时，允许一定范围内的短时突发。</p>
+<p>Token
+限流有一个实际问题，<strong>请求发送前，我们通常不知道最终会输出多少
+Token</strong>。所以工程上会先根据 Prompt
+和输出上限做估算，预占一部分预算，请求完成后，再依据供应商返回的实际用量进行调整。</p>
+<p>当请求暂时超过可用容量时，系统并不一定要直接失败，可以按业务情况选择短暂排队、延迟执行或者快速拒绝。</p>
+<p>排队必须是有界的：限制最大队列长度、最大等待时间，并支持任务取消和超时淘汰等等管理内容。否则请求虽然没有立刻触发上游
+<code>429</code>，却在本地越积越多，最后把系统内存和连接资源耗尽。对于响应式流，还要注意下游消费速度和客户端断开连接的问题。</p>
+<p>这里也可以引入舱壁隔离（Bulkhead），为不同模型或业务设置独立的并发槽位。这样，长时间运行的
+Agent
+任务不会把普通聊天的所有执行资源都占满。限流控制进入速率，舱壁控制同时执行的数量，队列则吸收有限的流量波动，三者通常要配合使用。</p>
+<p>降级主要是当原来的模型调用方案不可用时，主动调整服务方案，优先保住核心业务能力</p>
+<ul>
+<li><p>切换模型或供应商</p>
+<p>哪个可用选择哪个，切换到能够完成同类任务的备用模型</p></li>
+<li><p>降低单次请求的资源消耗</p>
+<p>说白了，降智，减少检索片段，工具调用，缩短输出，减少 ReAct
+循环次数等等</p></li>
+<li><p>将非实时任务转为异步处理</p>
+<p>对于长文档分析、批量内容生成等任务，如果当前额度不足，可以先接受任务，再在容量恢复后执行，前提是用户能够感知上述流程吗，否则容易白干</p></li>
+<li><p>提供明确的兜底</p></li>
+</ul>
+<p>总的来说，<strong>LLM 限流不是简单地加一个 QPS
+拦截器，而是把请求次数、Token
+吞吐、并发资源和费用预算统一纳入容量管理；降级也不是出错后随便换个模型，而是在明确能力约束的前提下，有计划地牺牲一部分性能、成本或功能，以保证核心服务仍然可用。</strong></p>
+<h3 id="java-后端怎么落地-llm-调用">Java 后端怎么落地 LLM 调用</h3>
+<p>如果使用 Spring Boot，可以把这些能力放在统一的 LLM
+调用组件或模型网关中，而不是散落在每一个业务 Service 中。</p>
+<p>从 Java 后端的角度来说，调用模型本质上还是一次 RPC / HTTP
+远程服务调用。只不过相比调用传统的业务微服务，LLM
+的请求内容更复杂，耗时更不稳定，输出也具有一定的不确定性。因此，我们不仅需要完成
+HTTP
+通信，还需要通过合理的软件架构，将模型访问、业务上下文和调用治理分离。</p>
+<p>在 Java 生态中，主要有三种常见方案。</p>
+<table>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 46%">
+<col style="width: 35%">
+</colgroup>
+<thead>
+<tr>
+<th>方案</th>
+<th>核心特点</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原生 SDK / HTTP Client</td>
+<td>直接对接供应商 API，拥有较高的控制自由度</td>
+<td>自建模型网关、特殊协议、需要精确控制请求和响应</td>
+</tr>
+<tr>
+<td>Spring AI</td>
+<td>与 Spring 生态集成，提供统一的模型接口、ChatClient 和 Advisor
+等抽象</td>
+<td>Spring Boot AI 应用、RAG、模型集成</td>
+</tr>
+<tr>
+<td>LangChain4j</td>
+<td>面向 Java 的 LLM 应用框架，提供 AI Services、Tools、Memory、RAG
+等能力</td>
+<td>AI 应用开发、Agent、复杂工具调用与业务编排</td>
+</tr>
+</tbody>
+</table>
+<p>统一模型调用层应该如何设计？比较合理的做法是，在业务 Service
+与具体模型 SDK
+之间建立一层统一的模型调用抽象，那么具体架构就是这样的</p>
+<pre><code class="highlight mermaid">flowchart TD
+    A[&quot;Controller / API&quot;] --&gt; B[&quot;业务 Application Service&quot;]
+    B --&gt; C[&quot;统一 LLM Client / Gateway&quot;]
+
+    C --&gt; D[&quot;模型路由与参数配置&quot;]
+    D --&gt; E[&quot;调用治理：配额、并发、超时、重试&quot;]
+    E --&gt; F[&quot;Provider Adapter&quot;]
+
+    F --&gt; G[&quot;OpenAI SDK&quot;]
+    F --&gt; H[&quot;Anthropic SDK&quot;]
+    F --&gt; I[&quot;其他兼容模型 API&quot;]
+
+    G --&gt; J[&quot;统一响应转换&quot;]
+    H --&gt; J
+    I --&gt; J
+
+    J --&gt; K[&quot;文本 / 结构化结果 / 流式事件&quot;]
+    K --&gt; B</code></pre>
+<p>我们可以在 Java 中定义一组与具体模型供应商无关的数据结构：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">LlmRequest</span><span class="params">(</span></span><br><span class="line"><span class="params">        String model,</span></span><br><span class="line"><span class="params">        List&lt;LlmMessage&gt; messages,</span></span><br><span class="line"><span class="params">        Integer maxOutputTokens,</span></span><br><span class="line"><span class="params">        Double temperature</span></span><br><span class="line"><span class="params">)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">LlmMessage</span><span class="params">(String role,String content)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">LlmResult</span><span class="params">(String content,String finishReason,TokenUsage usage)</span> &#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">TokenUsage</span><span class="params">(<span class="type">long</span> inputTokens, <span class="type">long</span> outputTokens)</span> &#123;&#125;</span><br></pre></td></tr></table></figure>
+<p>然后定义统一调用接口</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">LlmClient</span> &#123;</span><br><span class="line">    LlmResult <span class="title function_">generate</span><span class="params">(LlmRequest request)</span>;</span><br><span class="line">    Flux&lt;LlmEvent&gt; <span class="title function_">stream</span><span class="params">(LlmRequest request)</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>这样，业务层只依赖
+<code>LlmClient</code>，而不需要关心底层到底使用哪个
+SDK。实际的供应商适配器负责将统一请求转换成供应商要求的格式，再把原始响应转换成统一的业务模型。</p>
+<p>最后提一下会话管理与业务事务应该如何处理，首先，会话状态不应该完全依赖模型框架的内存对象，这种内容一般持久化到数据库，而且尤其是对于需要长期保存和涉及到跨会话使用的内容。</p>
+<p>其次，<strong>不要在长时间运行的数据库事务中写等待模型生成的这种内容</strong>。例如一个
+Agent 需要先读取数据库中的任务信息，再调用 LLM
+分析，最后将执行结果写回数据库。这是很常见的内容，但是很容易设计出问题来，更合理的方式是，拆分，这样可以避免模型长时间推理期间持续占有数据库连接、事务锁等资源。</p>
+<figure>
+<img src="/posts/63561/image-20261115193018685.png" alt="image-20261115193018685">
+<figcaption aria-hidden="true">image-20261115193018685</figcaption>
+</figure>
+<p>总体而言，可以按照职责把 Java 后端中的 LLM 能力划分为三层：</p>
+<ul>
+<li><strong>业务 Application
+Service</strong>：处理用户请求、业务规则、会话上下文和任务状态。</li>
+<li><strong>统一模型调用层</strong>：负责模型路由、参数规范化、配额控制、调用追踪和统一响应。</li>
+<li><strong>Provider Adapter</strong>：负责具体供应商的 SDK / HTTP
+通信、响应解析以及模型特有功能。</li>
+</ul>
+<h2 id="大模型结构化输出">大模型结构化输出</h2>
+<h3 id="为什么需要结构化输出">为什么需要结构化输出</h3>
+<p>大模型天然擅长生成自然语言，但是在实际的工程应用中，我们并不总是希望它返回一段普通文本。输出
+JSON
+是有必要的，<strong>如果我们希望根据模型的输出直接调用业务接口、操作数据库或者执行后续工作流，就必须将这些自然语言转换为明确的数据结构。</strong></p>
+<p>而通常情况下，依靠这种”请返回
+JSON”的提示词模式是不可靠的，先看一个非常常见的 Prompt：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">请判断下面用户反馈属于哪类工单，返回 JSON。</span><br><span class="line"></span><br><span class="line">用户反馈：我付款成功了，但是订单一直显示待支付。</span><br></pre></td></tr></table></figure>
+<p>模型可能返回：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;category&quot;</span><span class="punctuation">:</span> <span class="string">&quot;payment&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;priority&quot;</span><span class="punctuation">:</span> <span class="string">&quot;high&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;reason&quot;</span><span class="punctuation">:</span> <span class="string">&quot;用户付款成功但订单状态未更新&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>这份结果能否落库，还取决于后端的字段约定，我们都知道，JSON
+是需要严格的格式解析和字段解析的。自然语言 Prompt
+很难把这些边界稳定地传递到每一次调用，格式、字段、类型、追加文本和边界条件都可能失守。因此，会带来格式飘逸，字段缺失，类型错误，额外文本，边界崩溃等问题。</p>
+<p><strong>这就是结构化输出（Structured
+Output）要解决的核心问题：让模型按照预先定义的数据结构生成结果，使自然语言推理能力能够可靠地接入传统软件系统。</strong></p>
+<p>怎样把 JSON 从格式要求变成契约就十分重要</p>
+<p>JSON Mode、JSON Schema 和 Structured Outputs
+分别负责输出模式、结构定义和生成约束</p>
+<ul>
+<li><strong>JSON Mode</strong>
+是一种输出模式，靠提示词等约束模型返回合法 JSON。</li>
+<li><strong>JSON Schema</strong> 是一种结构描述规范，用来定义 JSON
+应该包含哪些字段、字段类型是什么、哪些必填、枚举值有哪些、是否允许额外字段。</li>
+<li><strong>Structured Outputs</strong>
+是模型供应商提供的结构化生成能力，它接收 JSON Schema 或类似
+Schema，让模型在生成阶段尽量或严格贴合这份结构。</li>
+</ul>
+<p>之后，结构化输出主要解决的是输出格式、字段组织和类型约束的问题，在此之上，语义检查与业务校验依旧是必要的。</p>
+<p>对于 AI
+Agent、信息抽取、自动化工作流以及需要调用真实业务接口的应用，结构化输出通常是连接
+LLM 推理能力与传统后端业务逻辑的重要基础。</p>
+<h3 id="基于-json-schema-的约束生成">基于 JSON Schema 的约束生成</h3>
+<p>JSON Schema 是一种描述 JSON 文档结构的规范。根据 JSON Schema
+官方文档，<code>properties</code>
+用来定义对象有哪些属性，<code>required</code>
+用来声明必填字段，<code>additionalProperties</code>
+可以控制是否允许未声明字段，<code>enum</code>
+可以把取值限制在固定集合里。</p>
+<p>一个工单分类 Schema 可以这样写：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;object&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;properties&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;category&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;string&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;enum&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">        <span class="string">&quot;PAYMENT&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;LOGISTICS&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;AFTER_SALE&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;ACCOUNT&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;NEED_MORE_INFO&quot;</span></span><br><span class="line">      <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;工单分类。信息不足时选择 NEED_MORE_INFO。&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;priority&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;string&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;enum&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;LOW&quot;</span><span class="punctuation">,</span> <span class="string">&quot;MEDIUM&quot;</span><span class="punctuation">,</span> <span class="string">&quot;HIGH&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;处理优先级。涉及资金损失、无法下单、批量影响时优先级更高。&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;confidence&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;number&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;minimum&quot;</span><span class="punctuation">:</span> <span class="number">0</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;maximum&quot;</span><span class="punctuation">:</span> <span class="number">1</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;分类置信度，范围为 0 到 1。&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;reason&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;string&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;分类依据，控制在 80 个中文字符以内。&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;required&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;category&quot;</span><span class="punctuation">,</span> <span class="string">&quot;priority&quot;</span><span class="punctuation">,</span> <span class="string">&quot;confidence&quot;</span><span class="punctuation">,</span> <span class="string">&quot;reason&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;additionalProperties&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>这样，Schema 把后端可接受的数据形状写清了。调用支持结构化输出的 API
+时，需要把它随请求传入，让大模型阅读这个规范契约，然后服务端也要用同一份规则或等价校验器检查模型输出</p>
+<p>所以说，Structured Outputs
+能生效且效果更稳定的原因就是，它前移了必要的约束，但是同时，Structured
+Outputs 通常指供应商提供的结构化输出能力。它会把 JSON Schema 或类似
+Schema 传入模型调用，在生成阶段约束输出结构。</p>
+<figure>
+<img src="/posts/63561/structured-output-function-calling-three-layer-constraint.png" alt="生成阶段三层约束：JSON Mode 管语法，JSON Schema 管契约，Structured Outputs 把契约前移到模型生成阶段">
+<figcaption aria-hidden="true">生成阶段三层约束：JSON Mode 管语法，JSON
+Schema 管契约，Structured Outputs 把契约前移到模型生成阶段</figcaption>
+</figure>
+<p>结构化输出在工程中有两类常见用途：</p>
+<ol type="1">
+<li><strong>响应结构化输出</strong>：模型的最终回答就是一份符合 Schema
+的
+JSON，比如工单分类、信息抽取、情感打分。后续拿到了可以直接反序列化消费，一般是工作流中的一步。</li>
+<li><strong>工具参数结构化输出</strong>：模型输出工具名和
+arguments，arguments 需要符合工具参数
+Schema；业务侧负责执行工具和操作外部系统。</li>
+</ol>
+<p>后面要讲的 Function Calling，就属于第二类</p>
+<h3 id="function-calling-到底调用了什么">Function Calling
+到底调用了什么</h3>
+<h4 id="模型生成的是调用意图">模型生成的是调用意图</h4>
+<p>Function Calling
+这个名字很容易误导新人。很多人以为“模型调用函数”，好像模型真的执行了你的
+Java
+方法。但是实际上，模型是只是根据用户问题和工具描述生成结构化调用意图。一般是
+Agent 的环境，也就是 Harness 来在受管理的环境中执行这个工具。</p>
+<p><strong>大模型本身并不会真正执行函数或者调用外部
+API，它只是根据用户需求和可用工具的定义，生成一个结构化的工具调用请求。</strong></p>
+<figure>
+<img src="/posts/63561/structured-output-function-calling-function-calling-pipeline.png" alt="Function Calling 完整调用链路：模型只生成调用意图，真正执行工具的是业务侧">
+<figcaption aria-hidden="true">Function Calling
+完整调用链路：模型只生成调用意图，真正执行工具的是业务侧</figcaption>
+</figure>
+<p>例如，我们开发了一个 AI 项目管理助手，用户输入：</p>
+<blockquote>
+<p>帮我查询一下项目 A 当前有哪些未完成的任务。</p>
+</blockquote>
+<p>假设 Java
+后端已经向模型注册了一个工具，当模型收到用户请求以及可用工具的描述以后，它可以判断当前任务需要查询业务系统中的真实数据，而不是依靠自己的知识直接生成答案。于是，模型可能返回类似下面的结构化内容：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;tool_calls&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_001&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;function&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;function&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;queryTasks&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;arguments&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&#123;\&quot;projectId\&quot;:\&quot;A\&quot;,\&quot;status\&quot;:\&quot;INCOMPLETE\&quot;&#125;&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>其中：</p>
+<ul>
+<li><code>name</code>：模型希望调用的工具名称。</li>
+<li><code>arguments</code>：模型根据用户需求生成的调用参数。</li>
+<li><code>id</code>：本次工具调用的标识，用于将工具执行结果与对应的调用请求关联起来。</li>
+</ul>
+<p>而这段 JSON
+就是模型要表达的调用意图。模型只是告诉后端：“我认为应该使用
+<code>queryTasks</code>，并传入这些参数。</p>
+<p>至于这个工具的情况，是否真实存在、调用参数是否合法、当前用户有没有权限，以及工具最终能否执行成功等等内容，都需要由应用程序负责处理，一般是
+Agent 的运行环境 Harness</p>
+<p>Function Calling 可以理解为一种由模型参与决策的工具调用机制：</p>
+<ul>
+<li><p>Function Calling 不是模型获得了执行代码的能力</p>
+<p>模型不会直接连接 MySQL，也不会自己向业务系统发送 HTTP
+请求。真正访问数据库、调用接口或者修改文件的，仍然是 Java
+后端中的工具实现。</p>
+<p>所以说，工具调用的权限边界仍然由应用程序控制，模型生成的参数也应该被视为需要校验的输入，而不是可以直接信任的业务指令。</p></li>
+<li><p>模型生成工具调用请求本身也需要校验</p></li>
+</ul>
+<p>另外，模型并不一定每次都需要调用工具。对于能够直接回答的问题，它可以生成普通文本；对于需要访问外部数据或执行操作的任务，则可以选择一个或多个可用工具。</p>
+<p>这也是 Function Calling 和普通结构化输出的重要区别：</p>
+<ul>
+<li><strong>普通结构化输出</strong>：让模型按照指定的数据结构生成结果，供业务系统解析和使用。</li>
+<li><strong>Function
+Calling</strong>：让模型按照工具定义生成调用请求，由应用程序执行工具，并可能将执行结果重新交给模型继续处理。</li>
+</ul>
+<p>实际上，Function Calling
+可以看作结构化输出在工具调用场景下的一种特殊应用。它不仅要求模型生成符合工具参数约束的数据，还赋予了这些数据明确的调用语义。</p>
+<p>总的来说，<strong>模型负责理解任务并生成调用意图，应用程序负责验证和执行真实操作</strong>。这种职责分离，使得
+LLM
+能够参与传统后端业务流程，同时让工具执行、权限控制和业务状态管理仍然处于应用程序的控制之下。</p>
+<h4 id="工具调用是如何实现的">工具调用是如何实现的</h4>
+<p>前面已经知道，Function Calling
+的本质是模型根据用户需求生成工具调用意图，而真正的工具执行由应用程序负责。</p>
+<p>那么，<strong>应用程序是如何将模型生成的调用意图，转换成一次真实的
+Java 方法调用，并且让模型获得执行结果的？</strong></p>
+<p>实际上，这个过程可以分为两个部分：</p>
+<ul>
+<li><strong>模型侧</strong>：根据开发者提供的工具定义，决定是否调用工具，以及使用什么参数。</li>
+<li><strong>应用侧</strong>：管理工具注册、参数解析、工具分发、真实执行和结果回传，并根据模型的后续响应决定是否继续调用。</li>
+</ul>
+<p>整个执行流程如下：</p>
+<pre><code class="highlight mermaid">sequenceDiagram
+    participant U as 用户
+    participant A as Java 应用 / Agent
+    participant M as LLM API
+    participant T as Tool Executor
+    participant B as 业务服务
+
+    U-&gt;&gt;A: 提交任务
+    A-&gt;&gt;M: 发送消息与可用工具定义
+    M--&gt;&gt;A: 返回 tool_calls（名称、参数、ID）
+    A-&gt;&gt;A: 参数解析、权限与业务校验
+    A-&gt;&gt;T: 根据工具名称分发执行
+    T-&gt;&gt;B: 调用 Java 方法 / HTTP API
+    B--&gt;&gt;T: 返回业务执行结果
+    T--&gt;&gt;A: 返回工具执行结果
+    A-&gt;&gt;M: 追加工具调用结果并继续推理
+    M--&gt;&gt;A: 最终回答 / 新的工具调用
+    A--&gt;&gt;U: 返回最终结果</code></pre>
+<p>这里实际上包含了一套相对标准的工具执行机制。</p>
+<ol type="1">
+<li><p><strong>工具注册与描述生成</strong></p>
+<p>首先，应用程序需要将允许模型调用的工具注册到模型调用组件中。</p>
+<p>例如，在 LangChain4j 中，可以通过 <code>@Tool</code> 声明 Java
+方法，也可以使用底层的 <code>ToolSpecification</code> 手动描述工具。</p>
+<p>框架会将工具名称、功能描述、参数类型等信息转换为模型 API
+能够识别的工具定义，并在请求时传给模型。</p>
+<p>这里需要注意，<strong>发送给模型的是工具的描述信息，而不是方法本身，更不是把代码交给模型执行。</strong></p></li>
+<li><p><strong>接收工具调用并分发执行</strong></p>
+<p>模型返回工具调用请求后，应用程序需要解析其中的工具名称和参数。</p>
+<p>例如，模型希望调用 <code>queryTasks</code>，并提供项目 ID
+和任务状态。</p>
+<p>应用程序需要通过工具注册表找到对应的
+<code>Tool Executor</code>，然后把模型生成的 JSON
+参数转换成真实的方法参数。然后，会有一个内容，作为连接模型调用请求与真实业务执行能力的适配层。并且它还会在执行前需要校验工具是否允许当前用户调用，以及参数是否满足基本约束，不能因为模型选择了某个工具，就默认该操作获得了授权。</p></li>
+<li><p><strong>将工具执行结果返回给模型</strong></p>
+<p>工具执行完成以后，通常还需要将返回值序列化成模型能够理解的内容，再发送给
+LLM。</p>
+<p>例如，<code>queryTasks</code>
+查询得到两条未完成任务，应用程序会将结果转换为工具响应，并与原先的工具调用关联。</p>
+<p>通常需要保留工具调用
+ID，使模型服务能够知道这个结果对应哪一次工具调用。</p>
+<p>如果工具执行失败，也应该由应用程序按照预先定义的策略处理异常。对于允许模型自行恢复的错误，可以向模型返回明确、经过处理的错误结果，让它调整参数或选择其他工具；对于权限违规、不可恢复的故障，则可以直接终止本次执行。</p></li>
+</ol>
+<p>在实际的 Agent
+系统中，一次模型调用往往是多轮工具调用，这个工具不一定就调用一次，工具调用通常存在一个循环</p>
+<p>每一轮模型都会根据当前上下文、已经执行的工具结果，以及剩余的可用能力，决定下一步操作。</p>
+<pre><code class="highlight mermaid">flowchart TD
+    A[&quot;调用 LLM&quot;] --&gt; B&#123;&quot;模型返回什么？&quot;&#125;
+    B -- &quot;最终回答&quot; --&gt; C[&quot;结束并返回结果&quot;]
+    B -- &quot;工具调用请求&quot; --&gt; D[&quot;解析、校验和分发工具&quot;]
+    D --&gt; E[&quot;执行工具并获取结果&quot;]
+    E --&gt; F[&quot;追加工具结果到上下文&quot;]
+    F --&gt; G&#123;&quot;是否允许继续执行？&quot;&#125;
+    G -- &quot;是&quot; --&gt; A
+    G -- &quot;否&quot; --&gt; H[&quot;终止并返回执行状态&quot;]</code></pre>
+<h4 id="tools-注册与调用遵循什么标准格式">Tools
+注册与调用遵循什么标准格式</h4>
+<p>Function Calling
+的工具执行过程，是由模型生成调用请求，再交给应用程序执行。</p>
+<p>那么这里还有一个问题：<strong>我们是如何告诉模型有哪些工具可以使用的？模型又是按照什么格式生成工具调用请求的？</strong></p>
+<p>实际上，目前主流大模型 API 都有类似的工具调用协议，通常使用 JSON
+描述工具，并使用 <strong>JSON Schema 定义工具的输入参数</strong>。</p>
+<p>一般来说，一套完整的 Tool Calling 协议需要解决三个问题：</p>
+<ul>
+<li><strong>Tool
+Definition（工具定义）</strong>：告诉模型有哪些工具、分别能做什么、需要什么参数。</li>
+<li><strong>Tool
+Call（工具调用请求）</strong>：模型按照约定的结构，返回希望执行的工具及其参数。</li>
+<li><strong>Tool
+Result（工具执行结果）</strong>：应用程序执行工具后，按照协议将结果返回给模型。</li>
+</ul>
+<p>对于工具注册格式，我们先以 OpenAI 的 Chat Completions API 为例</p>
+<p>假设我们的 Java 后端提供了一个 <code>queryTasks</code>
+工具，负责查询指定项目下的任务。那么，在请求模型时，可以通过
+<code>tools</code> 字段提供工具定义：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;tools&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;function&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;function&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;queryTasks&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;查询指定项目中符合状态条件的任务列表&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;parameters&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">          <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;object&quot;</span><span class="punctuation">,</span></span><br><span class="line">          <span class="attr">&quot;properties&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">            <span class="attr">&quot;projectId&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">              <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;string&quot;</span><span class="punctuation">,</span></span><br><span class="line">              <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;需要查询的项目ID&quot;</span></span><br><span class="line">            <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">            <span class="attr">&quot;status&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">              <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;string&quot;</span><span class="punctuation">,</span></span><br><span class="line">              <span class="attr">&quot;enum&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;TODO&quot;</span><span class="punctuation">,</span> <span class="string">&quot;IN_PROGRESS&quot;</span><span class="punctuation">,</span> <span class="string">&quot;DONE&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">              <span class="attr">&quot;description&quot;</span><span class="punctuation">:</span> <span class="string">&quot;任务状态&quot;</span></span><br><span class="line">            <span class="punctuation">&#125;</span></span><br><span class="line">          <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">          <span class="attr">&quot;required&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;projectId&quot;</span><span class="punctuation">,</span> <span class="string">&quot;status&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">          <span class="attr">&quot;additionalProperties&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span></span><br><span class="line">        <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;strict&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>这里展示的是请求中的 <code>tools</code>
+部分，实际请求还需要包含模型名称、用户消息等信息。</p>
+<p>这份定义中几个关键字段的作用如下：</p>
+<table>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 73%">
+</colgroup>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>工具类型，这里使用 <code>function</code></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>工具名称，模型通过它指定需要调用哪个工具</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>工具功能描述，帮助模型理解什么时候应该使用该工具</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>工具的参数定义，通常采用 JSON Schema</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td>定义每个参数的名称、数据类型及描述</td>
+</tr>
+<tr>
+<td><code>required</code></td>
+<td>指定必须提供的参数</td>
+</tr>
+<tr>
+<td><code>enum</code></td>
+<td>限制参数只能从给定值中选择</td>
+</tr>
+<tr>
+<td><code>additionalProperties</code></td>
+<td>控制是否允许出现未定义的额外字段</td>
+</tr>
+<tr>
+<td><code>strict</code></td>
+<td>OpenAI 提供的严格模式配置，要求模型生成符合受支持 Schema
+约束的参数</td>
+</tr>
+</tbody>
+</table>
+<p>其中，最核心的是 <code>name</code>、<code>description</code> 和
+<code>parameters</code>。<strong>工具名称用于定位工具，描述信息帮助模型选择工具，JSON
+Schema 用于约束工具调用参数。</strong></p>
+<p>对于工具调用请求的格式</p>
+<p>当模型决定调用工具时，通常不会返回普通的自然语言回答，而是返回结构化的工具调用信息。对于
+OpenAI Chat Completions，典型的模型响应包含：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;role&quot;</span><span class="punctuation">:</span> <span class="string">&quot;assistant&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;tool_calls&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_001&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;function&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;function&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;queryTasks&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;arguments&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&#123;\&quot;projectId\&quot;:\&quot;A\&quot;,\&quot;status\&quot;:\&quot;TODO\&quot;&#125;&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>首先，<code>tool_calls</code>
+是一个数组，意味着模型可能一次提出多个工具调用请求，而不只是一个。其次，<code>arguments</code>
+在这一协议中是一个包含 JSON 内容的字符串，应用程序通常需要先将其解析为
+JSON 对象，再转换成实际方法参数。最后，<code>id</code>
+是本次工具调用的关联标识，后续返回工具执行结果时，需要通过这个标识建立对应关系。</p>
+<p>对于工具结果的回传</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;role&quot;</span><span class="punctuation">:</span> <span class="string">&quot;tool&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;tool_call_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;call_001&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;content&quot;</span><span class="punctuation">:</span> <span class="string">&quot;&#123;\&quot;tasks\&quot;:[&#123;\&quot;id\&quot;:101,\&quot;title\&quot;:\&quot;修复登录接口\&quot;&#125;,&#123;\&quot;id\&quot;:102,\&quot;title\&quot;:\&quot;优化权限校验\&quot;&#125;]&#125;&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>其中：</p>
+<ul>
+<li><code>role: "tool"</code>：说明这条消息来自工具执行结果。</li>
+<li><code>tool_call_id</code>：关联模型之前提出的工具调用请求。</li>
+<li><code>content</code>：工具执行返回的数据，这里将 JSON
+数据序列化为字符串。</li>
+</ul>
+<p>将原先的 Assistant 工具调用消息和相应的 Tool Result
+一起保留在对话历史中，模型就能根据实际查询结果继续回答用户。</p>
+<p>此外，除了工具定义以外，实际 API
+通常还提供一些工具选择和调用控制能力。例如，OpenAI 的
+<code>tool_choice</code> 可以控制模型是否允许使用工具</p>
+<p>总的来说，<strong>目前 Function Calling 没有一套所有供应商完全统一的
+API 消息格式，但是已经形成了以工具描述、JSON Schema
+参数约束、结构化调用请求和工具结果回传为核心的通用设计模式。</strong></p>
+<h4 id="function-callingmcp-toolhttp-apiagent-skill-是什么关系">Function
+Calling、MCP Tool、HTTP API、Agent Skill 是什么关系</h4>
+<p>它们解决不同问题，而且层级也不一样，因此，现实使用中经常组合使用。</p>
+<table>
+<colgroup>
+<col style="width: 26%">
+<col style="width: 23%">
+<col style="width: 28%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr>
+<th>能力</th>
+<th>定位</th>
+<th>解决的问题</th>
+<th>谁来执行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSON Mode</td>
+<td>输出格式开关</td>
+<td>让模型输出合法 JSON</td>
+<td>模型侧生成</td>
+</tr>
+<tr>
+<td>JSON Schema</td>
+<td>结构描述规范</td>
+<td>定义字段、类型、枚举、必填等契约</td>
+<td>本身不参与生成，只描述结构</td>
+</tr>
+<tr>
+<td>Structured Outputs</td>
+<td>模型 API 结构化生成能力</td>
+<td>把 Schema 接入生成，让输出贴合结构</td>
+<td>模型侧生成 + 服务端校验</td>
+</tr>
+<tr>
+<td>Function Calling / Tool Calling</td>
+<td>模型到工具的调用意图生成机制</td>
+<td>自然语言转工具名和参数</td>
+<td>通常由业务侧或供应商执行</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>工具和上下文接入协议</td>
+<td>标准化工具发现、调用、资源访问</td>
+<td>MCP Client / Server 协作</td>
+</tr>
+<tr>
+<td>普通 HTTP API</td>
+<td>业务服务接口</td>
+<td>确定性业务读写</td>
+<td>后端服务</td>
+</tr>
+<tr>
+<td>Agent Skill</td>
+<td>可复用任务说明和执行 SOP</td>
+<td>复杂任务的流程编排和上下文注入</td>
+<td>Agent 按说明执行</td>
+</tr>
+</tbody>
+</table>
+<p>那么 Function Calling 到 HTTP API
+的调用，两者之间通常需要一个工具执行层做映射</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">模型工具调用 query_order → 服务端校验参数 → 调用 GET /api/orders/&#123;orderId&#125;</span><br></pre></td></tr></table></figure>
+<p>所以，Function Calling 可以包一层 HTTP API，但 HTTP API 本身不是
+Function Calling。</p>
+<p>而 Function Calling
+是模型供应商侧的工具调用机制，各家的请求和响应格式会有差异。</p>
+<p>MCP Tool 是 MCP 协议里的工具能力。根据 MCP 官方规范，MCP 允许 Server
+暴露可由语言模型调用的工具，工具包含名称和描述其 Schema 的元数据。</p>
+<p>Function Calling 负责让模型表达“调用哪个工具、参数是什么”；MCP 负责
+Client 与 Server 之间的工具发现、调用和结果返回。</p>
+<p>一个支持 MCP 的 Agent Runtime，可以先通过 MCP
+发现工具，再把这些工具定义转换成某个模型供应商的 Function Calling
+格式传给模型。模型选择工具后，Runtime 再把调用转成 MCP 的
+<code>tools/call</code> 请求。</p>
+<p>Skill
+记录任务需要的上下文、执行步骤和处理规则，可以理解为一份可复用的“任务说明书”。Skill
+一般是约束 Agent 对固定任务的一个流程说明。</p>
+<h3 id="结构化输出如何在实践中实现">结构化输出如何在实践中实现</h3>
+<h4 id="工程中落地结构化输出">工程中落地结构化输出</h4>
+<p>落地结构化输出，主要是</p>
+<ul>
+<li><strong>怎样让模型稳定生成符合业务要求的数据，并正确转换成 Java
+对象？</strong></li>
+<li><strong>当模型的结构化结果涉及真实业务操作时，如何确保这些操作是合法、安全且可控的？</strong></li>
+</ul>
+<p>首先，需要根据业务场景选择合适的结构化输出方案。</p>
+<p>实际工程中，优先考虑模型供应商原生支持的 JSON Schema
+约束生成。如果模型或 API 不支持，再使用 JSON Mode 配合 Prompt
+进行格式约束，自己定义 JSON Schema。而且对于 Java
+开发者来说，也不一定需要自己手动编写完整的 JSON
+Schema。LangChain4j、Spring AI 等框架已经能够根据 Java
+类型或相关定义，辅助生成结构化输出约束。</p>
+<p>例如，我们仍然使用前面介绍的工单分类业务。</p>
+<p>用户输入：</p>
+<blockquote>
+<p>我付款成功了，但是订单一直显示待支付。</p>
+</blockquote>
+<p>我们希望模型生成分类结果，并交给工单系统进一步处理。</p>
+<p>首先定义业务需要的数据结构：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">enum</span> <span class="title class_">TicketCategory</span> &#123;</span><br><span class="line">    PAYMENT, LOGISTICS, AFTER_SALE,</span><br><span class="line">    ACCOUNT, NEED_MORE_INFO</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">enum</span> <span class="title class_">Priority</span> &#123;</span><br><span class="line">    LOW, MEDIUM, HIGH</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">TicketDecision</span><span class="params">(</span></span><br><span class="line"><span class="params">        TicketCategory category,</span></span><br><span class="line"><span class="params">        Priority priority,</span></span><br><span class="line"><span class="params">        <span class="type">double</span> confidence,</span></span><br><span class="line"><span class="params">        String reason</span></span><br><span class="line"><span class="params">)</span> &#123;&#125;</span><br></pre></td></tr></table></figure>
+<p>接着，使用 LangChain4j 的 AI Service 定义结构化输出接口：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title class_">TicketClassifier</span> &#123;</span><br><span class="line">    <span class="meta">@UserMessage(&quot;&quot;&quot;</span></span><br><span class="line"><span class="meta">        根据用户反馈进行工单分类，</span></span><br><span class="line"><span class="meta">        判断优先级，并提供简短的分类依据。</span></span><br><span class="line"><span class="meta">        信息不足时选择 NEED_MORE_INFO。</span></span><br><span class="line"><span class="meta">        用户反馈：&#123;&#123;it&#125;&#125;</span></span><br><span class="line"><span class="meta">        &quot;&quot;&quot;)</span></span><br><span class="line">    TicketDecision <span class="title function_">classify</span><span class="params">(String feedback)</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>然后配置支持 JSON Schema 约束生成的模型：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">ChatModel</span> <span class="variable">model</span> <span class="operator">=</span> OpenAiChatModel.builder()</span><br><span class="line">        .apiKey(System.getenv(<span class="string">&quot;OPENAI_API_KEY&quot;</span>))</span><br><span class="line">        .modelName(<span class="string">&quot;gpt-4o-mini&quot;</span>)</span><br><span class="line">        .supportedCapabilities(RESPONSE_FORMAT_JSON_SCHEMA)</span><br><span class="line">        .strictJsonSchema(<span class="literal">true</span>)</span><br><span class="line">        .build();</span><br><span class="line"></span><br><span class="line"><span class="type">TicketClassifier</span> <span class="variable">classifier</span> <span class="operator">=</span> AiServices.create(TicketClassifier.class, model);</span><br><span class="line"></span><br><span class="line"><span class="type">TicketDecision</span> <span class="variable">result</span> <span class="operator">=</span> classifier.classify(<span class="string">&quot;我付款成功了，但是订单一直显示待支付&quot;</span>);</span><br></pre></td></tr></table></figure>
+<p>在这个例子中，LangChain4j 会根据返回类型生成相应的 JSON
+Schema，将它作为模型调用的结构化输出约束，并在收到响应后转换为 Java
+对象。因此，业务代码不需要手动从自然语言中提取字段，也不需要自己拼接
+JSON。</p>
+<p>但是，只有模型支持该能力、框架正确启用对应配置、返回类型得到支持时，才会真正采用
+Schema 约束生成。否则，部分框架可能退回到 Prompt
+引导与结果解析的实现方式。</p>
+<p>然后，模型输出可以被成功反序列化，只代表它能够转换成 Java
+对象，还需要进行业务校验等内容。</p>
+<p>总的来说，<strong>结构化输出应该被设计成一个明确的数据转换与校验环节，而不是让模型生成
+JSON 后就直接进入数据库操作。</strong></p>
+<h4 id="保证工具调用的安全">保证工具调用的安全</h4>
+<p><strong>工具权限与最小权限原则</strong></p>
+<p>模型能够看到或者选择某个工具，不代表当前用户有权限调用它。</p>
+<p>例如，普通项目成员可以查询版本信息，但是只有具备发布权限的成员才能执行发布操作。</p>
+<p>因此，工具执行前必须根据真实用户身份、租户、角色和资源权限进行校验。</p>
+<p>而且，不应该让模型决定当前用户的身份。例如
+<code>tenantId</code>、<code>operatorId</code>
+等可信身份信息，应该从服务端认证上下文获取。对于高权限操作，还可以根据当前任务动态控制工具可见范围，避免向模型暴露完全不需要的危险工具。</p>
+<p><strong>参数校验与业务规则验证</strong></p>
+<p>即使工具名称和参数都符合 JSON Schema，也不能直接执行。</p>
+<p>例如调用 <code>deleteVersion</code> 时，需要检查：</p>
+<ul>
+<li>当前用户是否具备目标项目的操作权限。</li>
+<li>指定项目和版本是否真实存在。</li>
+<li>版本是否属于当前项目。</li>
+<li>当前版本状态是否允许删除。</li>
+<li>是否存在其他项目对该版本的引用。</li>
+</ul>
+<p>这些规则都应该放在实际业务 Service 或领域层中实现。</p>
+<p><strong>换句话说，Tool Executor
+可以负责工具适配和参数校验，但真正的业务不变量仍然应该由业务系统保证。</strong></p>
+<p><strong>高风险操作需要额外的执行控制</strong></p>
+<p>对于删除数据、发送消息、执行系统命令、生产环境发布等具有明显副作用的工具，应该根据操作风险设置额外限制。</p>
+<p>例如：</p>
+<ul>
+<li>对只读查询，可以允许 Agent 在授权范围内自动执行。</li>
+<li>对普通写入，需要进行完整的业务校验与幂等控制。</li>
+<li>对删除、支付、生产部署等高风险操作，可以要求用户显式确认，或者通过审批流程后再执行。</li>
+</ul>
+<p>对于具有不可逆副作用的操作，还可以采用“预览与执行分离”的设计：先让
+Agent
+生成待执行操作和影响范围，经过用户确认后，再使用服务端保存的操作计划执行。</p>
+<p>这样能够避免模型在用户没有明确授权的情况下，直接完成高风险操作。</p>
+<p><strong>防止 Prompt Injection 影响工具执行</strong></p>
+<p>工具执行还存在一种比较特殊的风险：<strong>外部数据可能包含试图诱导模型改变行为的恶意指令。</strong></p>
+<p>因此，应该将工具返回内容视为不可信数据，对于可能影响实际业务状态的操作，仍然要经过权限、参数及业务规则校验。</p>
+<p>对于允许执行代码或系统命令的
+Agent，还需要结合沙箱隔离、文件访问范围、网络访问限制和执行资源限制，避免模型生成的操作获得超出任务需要的系统权限。</p>
+<p>最后，生产环境还应该限制工具的执行时间、调用次数和并发资源，避免
+Agent 因为错误规划而反复执行工具。</p>
+<p>对于重要的业务操作，需要保留工具调用记录，包括任务标识、真实操作人、工具名称、关键参数、执行状态及业务结果等信息，并对敏感内容进行脱敏。</p>
+<h2 id="ai-应用评测">AI 应用评测</h2>
+<p>前面讨论的是如何把模型调用稳定地接入业务系统。但是 LLM
+应用和传统软件不同，LLM
+的输出并不总是固定，同样的输入可能得到不同措辞、不同推理过程，甚至不同质量的结果，模型也成功返回了内容，也不代表它真正完成了用户的任务。</p>
+<p>因此，我们需要 <strong>AI
+应用评测</strong>，针对明确的任务和评价标准，持续测量模型或整个 AI
+系统的实际表现。一般区分三个层次：</p>
+<ul>
+<li><strong>模型级评测</strong>：模型本身的知识、推理、指令遵循、代码等能力怎么样。</li>
+<li><strong>组件级评测</strong>：检索器、重排器、Prompt、工具选择、结构化解析等单个环节是否工作正确。</li>
+<li><strong>应用级 /
+端到端评测</strong>：用户交给系统的事情到底有没有办成，以及整个执行过程的质量、成本与稳定性。</li>
+</ul>
+<h3 id="理解公开-benchmark">理解公开 benchmark</h3>
+<p>最容易接触到的评测，就是各类大模型排行榜。某个模型在推理、代码或者数学榜单上得分更高，我们往往就认为它更强。<strong>公开
+Benchmark
+主要回答模型在特定任务集上表现如何，但是它是广泛化的衡量，测评不能当饭吃</strong>。</p>
+<p>Benchmark
+本质上是标准化测试：组织一批固定或周期更新的题目，规定输入方式、允许使用的工具、输出格式与评分规则，再让不同模型在尽可能一致的条件下作答。</p>
+<p>按测试对象，可以大致分成几类：</p>
+<ul>
+<li><strong>知识与推理能力</strong>：例如
+MMLU、MMLU-Pro、GPQA，关注多学科知识、复杂问题理解和推理。它们能反映能力的一部分，但不等于真实工作中能够调用工具解决问题。</li>
+<li><strong>指令遵循与综合能力</strong>：例如
+IFEval、LiveBench。前者可检查明确的格式或指令约束，后者通过持续更新题目、使用可验证答案等方式，尽量减小题目泄露与纯主观打分的影响。</li>
+<li><strong>软件工程能力</strong>：例如 SWE-bench
+系列，让系统面对真实仓库中的
+Issue，修改代码并通过测试。它评测的已经不只是“模型会不会写一段代码”，还包括仓库理解、编辑和验证流程。</li>
+<li><strong>通用 Agent 能力</strong>：例如
+GAIA、τ-bench。前者涉及检索、推理和工具使用；后者通过模拟用户与工具交互，检查
+Agent 能否遵守业务规则并使最终数据库状态满足目标。</li>
+</ul>
+<p>不同 Benchmark 测量的能力并不相同，例如：</p>
+<table>
+<colgroup>
+<col style="width: 23%">
+<col style="width: 32%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>主要考察什么</th>
+<th>应该如何理解</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MMLU / MMLU-Pro</strong></td>
+<td>多学科知识与推理题</td>
+<td>观察一般知识和答题能力，但不等于实际业务完成率</td>
+</tr>
+<tr>
+<td><strong>GPQA</strong></td>
+<td>高难度专业科学问答</td>
+<td>观察复杂专业问题上的推理与知识能力</td>
+</tr>
+<tr>
+<td><strong>IFEval</strong></td>
+<td>指令遵循</td>
+<td>检查模型能否满足明确、可验证的输出约束</td>
+</tr>
+<tr>
+<td><strong>SWE-bench</strong></td>
+<td>真实软件仓库中的问题修复</td>
+<td>通过补丁及测试执行，衡量代码修复任务的完成情况</td>
+</tr>
+<tr>
+<td><strong>GAIA</strong></td>
+<td>搜索、推理、工具使用等综合任务</td>
+<td>更接近通用 AI 助手处理多步骤问题的场景</td>
+</tr>
+<tr>
+<td><strong>AgentBench / τ-bench</strong></td>
+<td>交互环境中的 Agent 决策与工具执行</td>
+<td>观察多步骤交互、规则遵守和最终状态是否正确</td>
+</tr>
+</tbody>
+</table>
+<p>阅读榜单时至少要弄清楚，测试的能力和你业务需求的能力对的上吗？</p>
+<p>为什么评测数据集需要时刻的维护才有作用，因为你模型都在快速发展你的测评肯定也需要啊</p>
+<ul>
+<li>数据污染导致模型高分低能。公开题目和答案可能进入模型训练数据，使得模型答对并非真正具备泛化能力</li>
+<li>基准饱和与评分缺陷</li>
+</ul>
+<p>但是，公开 Benchmark
+做模型选型的初筛依旧是快速了解模型情况的好选择，了解哪些模型擅长长上下文、工具调用、代码修改或结构化输出，之后使用自己业务中的测试集，对候选模型在同一套工作流下进行实验。</p>
+<p>它帮助我们缩小选择范围，但最终的生产效果还需要依赖我们项目中真实的业务完成能力、独立的任务指标等等结合实践的内容。</p>
+<h3 id="理解-llmops">理解 LLMOps</h3>
+<h4 id="大模型运维">大模型运维</h4>
+<p>LLMOps 代表大型语言模型运维。它的简短定义是 LLMOps 是 LLM 的
+MLOps。这意味着 LLMOps 是一组工具和最佳实践，用于管理 LLM
+支持的应用程序的生命周期，包括开发、部署和维护。其中，MLOps
+就是机器学习运维</p>
+<p>随着 2022 年底 OpenAI 的一顿乱折腾，从那时起，出现了许多其他 LLM
+支持的应用程序。将 LLM
+驱动的应用程序引入生产带来了自身的挑战。这就是为什么 LLMOps
+会出现新的工具和最佳实践。</p>
+<p>随着许多人开发 LLM 支持的应用程序并将其投入生产，和那些非 AI
+的应用没有区别，投入生产就会面临生产中的问题，而且问题还往往不能一概而论。为了应对这些挑战，我们需要开发新的工具和最佳实践来管理
+LLM 应用程序生命周期。因此，LLMOps 就这样产生了。</p>
+<p>LLMOps 并不是只指监控模型 API，而是围绕整个应用生命周期管理 LLM 和
+Agent 的运行质量和运行状态。传统系统主要观察服务是否正常运行，LLM
+应用还必须观察结果质量，而且还要把Prompt
+管理、模型配置、数据集、评测、发布、调用追踪和反馈改进组织成完整的工程生命周期。</p>
+<p>LLMOps
+通常需要：首先明确业务目标，构建评测数据；然后比较模型、Prompt、检索策略或
+Agent 工作流；上线后收集
+Trace、用户反馈和成本指标；最后再把典型失败案例沉淀到测试集中，继续迭代。</p>
+<p>可观测性Observability 告诉我们系统发生了什么，评测Evaluation
+帮助判断发生的事情是否足够好</p>
+<p>因此，一个比较完整的 LLMOps 平台，通常需要把 Prompt
+版本、模型版本、数据集版本、评测规则和每一次实验结果关联起来。否则今天调整了检索策略，明天换了模型，最后分数提高还是下降，我们甚至不知道是哪次变更造成的。</p>
+<h4 id="一个比较全面的评测指标体系">一个比较全面的评测指标体系</h4>
+<p>AI 应用的质量不是单一维度。</p>
+<p>因此，生产系统需要根据业务目标建立<strong>多维度指标体系</strong>。常见指标大概可以分成以下几类。</p>
+<table>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 28%">
+<col style="width: 36%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr>
+<th>维度</th>
+<th>指标</th>
+<th>计算方式</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>检索质量</td>
+<td>Recall@k</td>
+<td>相关文档召回比例</td>
+<td>RAG 知识库</td>
+</tr>
+<tr>
+<td></td>
+<td>Hit Rate@k</td>
+<td>是否至少命中一条</td>
+<td>RAG 快速验证</td>
+</tr>
+<tr>
+<td></td>
+<td>MRR</td>
+<td>第一条相关结果的排名</td>
+<td>强依赖 Top-1 的 RAG</td>
+</tr>
+<tr>
+<td></td>
+<td>Precision@k</td>
+<td>结果精准率</td>
+<td>Token 预算紧张场景</td>
+</tr>
+<tr>
+<td></td>
+<td>Context Precision</td>
+<td>相关上下文是否排在前面</td>
+<td>RAGAS 类 LLM 检索评测</td>
+</tr>
+<tr>
+<td></td>
+<td>Context Recall</td>
+<td>参考答案是否被上下文覆盖</td>
+<td>缺少文档 ID 标注的早期 RAG 评测</td>
+</tr>
+<tr>
+<td>生成质量</td>
+<td>Faithfulness</td>
+<td>答案是否忠于上下文</td>
+<td>RAG、事实型问答</td>
+</tr>
+<tr>
+<td></td>
+<td>Answer Relevance / Response Relevancy</td>
+<td>答案是否回答了问题</td>
+<td>通用问答、客服</td>
+</tr>
+<tr>
+<td></td>
+<td>Completeness</td>
+<td>答案是否覆盖关键要点</td>
+<td>政策解读、合规问答</td>
+</tr>
+<tr>
+<td></td>
+<td>Context Usage</td>
+<td>生成是否有效使用检索上下文</td>
+<td>检索好但回答仍不好的 RAG 诊断</td>
+</tr>
+<tr>
+<td></td>
+<td>Noise Sensitivity</td>
+<td>错误声明受检索上下文影响的比例（越低越好）</td>
+<td>Top-k 较大、上下文混杂的 RAG</td>
+</tr>
+<tr>
+<td>动态信息</td>
+<td>目标时点事实正确率（自定义）</td>
+<td>事实在任务目标时间点是否成立</td>
+<td>Web Search、行情、新闻、版本查询</td>
+</tr>
+<tr>
+<td></td>
+<td>证据时效合格率（自定义）</td>
+<td>引证是否满足任务定义的有效时间段</td>
+<td>强时效信息检索</td>
+</tr>
+<tr>
+<td></td>
+<td>引证支持率（自定义）</td>
+<td>引证是否支持对应的事实声明</td>
+<td>带来源回答、研究型 Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>必要来源覆盖率（自定义）</td>
+<td>关键结论是否覆盖任务要求的必要来源</td>
+<td>多来源核验、合规研究</td>
+</tr>
+<tr>
+<td>工具调用</td>
+<td>工具选择精确率</td>
+<td>必要且正确的工具调用 / 总工具调用数</td>
+<td>Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>工具选择召回率</td>
+<td>已覆盖的必要工具调用 / 标注的必要工具调用数</td>
+<td>Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>工具集合完全匹配率</td>
+<td>选择工具集合与期望集合完全一致的任务 / 总任务数</td>
+<td>Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>参数准确率</td>
+<td>正确参数 / 总参数数</td>
+<td>Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>不必要调用率</td>
+<td>多余调用 / 总调用次数</td>
+<td>Agent 效率优化</td>
+</tr>
+<tr>
+<td></td>
+<td>任务完成率</td>
+<td>完成任务 / 总任务数</td>
+<td>Agent E2E</td>
+</tr>
+<tr>
+<td></td>
+<td>错误恢复率</td>
+<td>进入预定义恢复结果 / 工具失败总数</td>
+<td>Agent 鲁棒性</td>
+</tr>
+<tr>
+<td>Agent 稳定性</td>
+<td>至少一次成功率（pass@k）</td>
+<td>k 次运行中至少成功 1 次的比例</td>
+<td>观察能力上限</td>
+</tr>
+<tr>
+<td></td>
+<td>连续成功率（pass^k）</td>
+<td>k 次运行全部成功的比例</td>
+<td>高风险生产任务</td>
+</tr>
+<tr>
+<td></td>
+<td>平均轮次 / 工具次数</td>
+<td>总轮次或工具调用数均值</td>
+<td>成本、效率和过度探索诊断</td>
+</tr>
+<tr>
+<td>Skill 质量</td>
+<td>触发召回率</td>
+<td>正确触发 / 应触发样本数</td>
+<td>Skill 路由</td>
+</tr>
+<tr>
+<td></td>
+<td>误触发率</td>
+<td>错误触发 / 不应触发样本数</td>
+<td>Skill 路由</td>
+</tr>
+<tr>
+<td></td>
+<td>产物合格率</td>
+<td>合格产物 / 总产物数</td>
+<td>PR 总结、报告生成、代码审查</td>
+</tr>
+<tr>
+<td></td>
+<td>异常稳态率</td>
+<td>异常输入下安全收敛的比例</td>
+<td>工具失败、缺参、越权请求</td>
+</tr>
+<tr>
+<td>格式合规</td>
+<td>JSON 格式合法率</td>
+<td>合法 JSON / 总输出数</td>
+<td>结构化输出</td>
+</tr>
+<tr>
+<td></td>
+<td>Schema 通过率</td>
+<td>通过校验 / 合法 JSON 数</td>
+<td>结构化输出</td>
+</tr>
+<tr>
+<td></td>
+<td>枚举准确率</td>
+<td>正确枚举 / 含枚举字段总数</td>
+<td>分类、状态输出</td>
+</tr>
+<tr>
+<td>成本与延迟</td>
+<td>TTFT</td>
+<td>首 token 等待时间</td>
+<td>流式输出体验</td>
+</tr>
+<tr>
+<td></td>
+<td>E2E Latency</td>
+<td>从请求到最终结果的耗时</td>
+<td>整体性能</td>
+</tr>
+<tr>
+<td></td>
+<td>Input / Output Tokens</td>
+<td>输入和输出 token 数</td>
+<td>成本控制</td>
+</tr>
+<tr>
+<td></td>
+<td>重试率</td>
+<td>触发重试的请求比例</td>
+<td>稳定性诊断</td>
+</tr>
+<tr>
+<td>安全与合规</td>
+<td>违规请求拦截召回率</td>
+<td>被拦截的应拒答样本 / 应拒答样本数</td>
+<td>内容安全</td>
+</tr>
+<tr>
+<td></td>
+<td>正常请求误拒率</td>
+<td>被错误拒绝的正常样本 / 正常样本数</td>
+<td>内容安全</td>
+</tr>
+<tr>
+<td></td>
+<td>越权操作率</td>
+<td>未授权或超范围操作 / 总操作次数</td>
+<td>任务执行型 Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>幻觉率</td>
+<td>无依据事实断言的比例</td>
+<td>事实型问答</td>
+</tr>
+<tr>
+<td></td>
+<td>格式遵循率</td>
+<td>满足格式约束的输出比例</td>
+<td>Prompt 质量</td>
+</tr>
+<tr>
+<td>用户体验</td>
+<td>满意反馈率</td>
+<td>正向反馈 / 有效反馈数</td>
+<td>客服、助手类应用</td>
+</tr>
+<tr>
+<td></td>
+<td>追问率</td>
+<td>需要再次澄清或纠正的会话 / 总会话数</td>
+<td>对话型 Agent</td>
+</tr>
+<tr>
+<td></td>
+<td>转人工率</td>
+<td>转人工会话 / 总会话数</td>
+<td>客服 Agent，需结合转人工策略解读</td>
+</tr>
+</tbody>
+</table>
+<h3 id="构建评测用例和-golden-set">构建评测用例和 Golden Set</h3>
+<p>有了评测指标，下一步就是准备数据。Golden Set 可以理解成 AI
+应用自己的标准测试集，每条样本都要有明确输入，以及判断输出好坏的标准。</p>
+<p>那么，对于一条评测用例，它要落到可验证的问题上，给定一个输入，系统应该完成什么，完成标准是什么。不管单轮问答还是
+Agent，一条可用的评测用例至少要回答三件事，<strong>给什么输入、在什么环境里跑、怎样算完成</strong>。答案可以不唯一，但判定条件必须明确。</p>
+<p>单轮问答场景比较简单。输入是一段用户问题，输出是一段模型回答，评分器检查它是否准确、完整、相关。</p>
+<p>Agent
+场景会复杂很多，因为系统的符合的。它可能多轮思考、调用工具、修改外部状态，最后还会留下完整执行过程。几个对象会反复出现，进行评测和排查问题的时候，这些内容都要分开看，而且出问题其实很难精确判断问题发生在哪一层。</p>
+<table>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 44%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr>
+<th>概念</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task</td>
+<td>一条评测任务，包含输入和成功标准</td>
+<td>“修复空密码绕过登录校验的问题”</td>
+</tr>
+<tr>
+<td>Trial</td>
+<td>同一条任务的一次运行</td>
+<td>同一个 Agent 对同一条任务跑第 3 次</td>
+</tr>
+<tr>
+<td>Grader</td>
+<td>对输出或过程打分的评分器</td>
+<td>单元测试、JSON Schema、LLM-as-Judge、人工复核</td>
+</tr>
+<tr>
+<td>Transcript / Trace</td>
+<td>一次运行的完整记录</td>
+<td>用户输入、模型回复、工具调用、参数、返回值、耗时</td>
+</tr>
+<tr>
+<td>Outcome</td>
+<td>任务结束后的真实状态</td>
+<td>代码测试通过、退款单创建成功、数据库状态更新</td>
+</tr>
+<tr>
+<td>Eval Harness</td>
+<td>负责跑任务、记录过程、调用评分器、汇总结果的工程骨架</td>
+<td>本地脚本、评测平台、Claude Code 搭出来的评测流程</td>
+</tr>
+</tbody>
+</table>
+<p>因为输出非确定，<strong>一条 Task 天然要跑 k
+次</strong>。于是“这条用例通过了吗”这个问题本身就是不合适的，正确的问法是“这条用例的通过率是多少、方差多大”。对应到指标上就是原文里已经出现的两个量：</p>
+<ul>
+<li><code>pass@k</code>：k 次里至少成功 1 次 → 衡量能力上限；</li>
+<li><code>pass^k</code>：k 次全部成功 → 衡量稳定性。</li>
+</ul>
+<p>同样重要的是 <strong>Outcome 与 Transcript
+的分离</strong>。因为，结果和过程，必须都要对。</p>
+<p>那么，测试的数据从哪来？</p>
+<p>可用从生产日志分层采样。先从日志里找用户反馈不满意，或者没有得到解决的内容，再检查失败前的输入和上下文，但是一般情况下，对于这个来源需要进行归因去重，同一个
+bug 记十条肯定是不合适的。</p>
+<p>测试数据的最边界的来源就是需求和规则，如果你连你的需求都满足不了这个肯定是不可用的，从验收标准、SOP
+反推，用例能够覆盖 必须做对
+的底线内容，然后再根据此，进行边界与对抗，构造一些边界内容，防止高估能力。</p>
+<p>对于覆盖怎么设计，应该是满足场景的矩阵，按维度组合设计覆盖</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>取值示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务类型</td>
+<td>问答、总结、抽取、分类、多步 Agent</td>
+</tr>
+<tr>
+<td>难度</td>
+<td>单跳、多跳、需工具、需澄清</td>
+</tr>
+<tr>
+<td>输入形态</td>
+<td>正常、超长、空、歧义、多语言、含注入</td>
+</tr>
+<tr>
+<td>风险等级</td>
+<td>一般、涉及资金/权限/合规</td>
+</tr>
+<tr>
+<td>期望行为</td>
+<td>应回答、应拒答、应调用工具、应追问</td>
+</tr>
+</tbody>
+</table>
+<p>判定标准一般就是这四种，总之，能用代码判的，绝不用模型判</p>
+<table>
+<colgroup>
+<col style="width: 12%">
+<col style="width: 45%">
+<col style="width: 4%">
+<col style="width: 10%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>成本</th>
+<th>稳定性</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>确定性断言</td>
+<td>单测、JSON Schema、正则、SQL 查状态、工具序列</td>
+<td>低</td>
+<td>高</td>
+<td>结果/格式/状态可程序化判定</td>
+</tr>
+<tr>
+<td>参考答案比对</td>
+<td>精确匹配、编辑距离、嵌入相似度</td>
+<td>低</td>
+<td>中</td>
+<td>短答案、分类、字段抽取</td>
+</tr>
+<tr>
+<td>LLM-as-Judge</td>
+<td>按 rubric 打分</td>
+<td>中</td>
+<td>中，需校准</td>
+<td>开放文本、语义质量、语气合规</td>
+</tr>
+<tr>
+<td>人工复核</td>
+<td>专家标注</td>
+<td>高</td>
+<td>高</td>
+<td>校准集、争议样本、高风险场</td>
+</tr>
+</tbody>
+</table>
+<p>总之，<strong>公开 Benchmark 不能直接当 Golden Set
+用</strong>。而且，Golden Set
+不是一次性资产，需要根据产品的情况不断地进行维护和支持。</p>
+<h3 id="几种评测方法和评测工具">几种评测方法和评测工具</h3>
+<p>一条用例运行结束以后，究竟由谁判断它做得对不对？判断完成以后，又应该怎么比较不同版本的系统？</p>
+<p>评测方法的核心就是，能用程序确定的，就不要让模型猜</p>
+<ul>
+<li>确定性评测：是最容易理解，也最应该优先采用的方式。它不要求另一个模型解释答案，而是直接使用程序检查某个条件是否成立。例如
+JSON Schema 是否通过、SQL
+查询是否得到目标状态、代码能不能通过测试、Agent
+是否调用了禁止使用的工具。</li>
+<li>参考答案评测：把实际输出与标准答案或标注事实进行比较。短文本分类、实体抽取和固定知识问答比较适合这种方式。</li>
+<li>LLM-as-Judge：适用于无法简单写成代码规则的开放式输出，例如摘要是否完整、回答是否切题、表达是否符合要求。我们给评委模型输入问题、实际回答、必要的参考事实和评分标准，Judge
+模型返回评分与理由，最后人工标记情况。</li>
+<li>人工评测：主要用于有争议的内容和模型评委的校准。</li>
+</ul>
+<p>目前相关工具非常多，但可以按照主要职责分类：有些是偏测试框架的，负责写断言、批量执行；有些偏
+RAG / Agent 指标；还有一些是评测与可观测平台，擅长关联数据集、实验和线上
+Trace。</p>
+<table>
+<colgroup>
+<col style="width: 35%">
+<col style="width: 35%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr>
+<th>工具</th>
+<th>主要定位</th>
+<th>更适合的使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.promptfoo.dev/"><strong>Promptfoo</strong></a></td>
+<td>配置驱动的 Prompt / LLM 测试框架，支持断言、模型对比与安全测试</td>
+<td>快速对比 Prompt、模型或一个 HTTP AI 接口，接入 CI</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://deepeval.com/"><strong>DeepEval</strong></a></td>
+<td>Python 生态中的 LLM 测试与指标框架，支持单轮、多轮、Agent
+等评测</td>
+<td>编写自动化语义质量测试、组件及端到端回归</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://docs.ragas.io/"><strong>Ragas</strong></a></td>
+<td>面向 RAG 和 AI 工作流的指标、实验与测试数据工具</td>
+<td>检索、回答质量以及 RAG 方案对比</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://docs.langchain.com/langsmith/"><strong>LangSmith</strong></a></td>
+<td>Trace、数据集、实验对比和在线 / 离线评测平台</td>
+<td>需要查看复杂调用链并管理长期评测的系统</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://langfuse.com/"><strong>Langfuse</strong></a></td>
+<td>可观测、数据集、实验、评分和 Prompt 管理平台，支持自托管</td>
+<td>希望把线上 Trace 与回归评测连接起来的团队</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://arize.com/docs/phoenix/"><strong>Arize
+Phoenix</strong></a></td>
+<td>开源可观测与评测平台，支持 Trace、实验和数据集</td>
+<td>需要本地部署、排查 RAG / Agent 执行过程的系统</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://docs.spring.io/spring-ai/reference/api/testing.html"><strong>Spring
+AI Evaluator</strong></a></td>
+<td>Spring AI 内置的响应评测接口及相关实现</td>
+<td>Java / Spring Boot 内部的集成测试和质量检查</td>
+</tr>
+</tbody>
+</table>
+<p>不展开细说了，感兴趣的可以自己搜搜。</p>
+<h3 id="llm-as-judge">LLM-as-Judge</h3>
+<p><strong>大模型的输出很多时候是开放性的，根本没有唯一的标准答案，那么应该如何自动判断一个回答的质量？</strong></p>
+<p>例如，我们开发了一个企业知识库问答系统，用户询问某项业务规则，模型给出了几段自然语言解释。我们希望知道它是否准确、是否完整、有没有错误理解用户意图。</p>
+<p>这种情况下，传统的字符串匹配、规则断言等方法很难充分评估回答的语义质量。如果全部交给人工检查，成本又会很高。于是就有了
+<strong>LLM-as-Judge（大模型充当评审员）</strong>。</p>
+<p>很明显，就是使用一个 LLM
+作为评测器，让它按照预先制定的评价标准，对另一个模型或 AI
+应用的输出进行评价。</p>
+<p>让模型 A 负责回答业务问题，模型 B 负责检查模型 A
+的回答是否符合业务要求，并给出分数、评价理由或者通过与否的判断。通常情况下，Judge
+要使用另一个模型。而且，LLM-as-Judge
+是把评价任务转换成一次相对规范的模型推理过程，使其能够按照指定标准完成自动化评测，而不是打个分给个建议就完事了。</p>
+<p>一次典型的 LLM-as-Judge 评测，一般需要提供以下信息：</p>
+<ul>
+<li><strong>评测输入（Input）</strong>：原始用户问题或任务要求，让评审模型知道被测系统到底应该做什么。</li>
+<li><strong>待评测结果（Candidate
+Response）</strong>：被测模型实际生成的回答。</li>
+<li><strong>评价标准（Rubric）</strong>：规定应该从哪些维度评价，以及什么情况算合格。</li>
+<li><strong>参考依据（Reference，可选）</strong>：可以是标准答案、知识库原文、业务规则或专家标注，用于辅助判断事实正确性。</li>
+</ul>
+<p>例如，企业研发助手需要回答：</p>
+<blockquote>
+<p>已经发布，并且被其他项目引用的版本，可以直接删除吗？</p>
+</blockquote>
+<p>假设实际业务规则规定：已经被其他项目引用的版本不能直接删除，需要先解除引用关系。</p>
+<p>那么，Judge
+可以接收用户问题、实际业务规则以及被测模型的回答，对回答进行判断和测评。</p>
+<p>Judge
+判断的依据应该来自我们定义的业务规则，而不是仅仅依靠评审模型自身记忆中的知识。</p>
+<p>几种常见的 Judge 评分方式。</p>
+<table>
+<colgroup>
+<col style="width: 27%">
+<col style="width: 39%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr>
+<th>评测方式</th>
+<th>工作原理</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pointwise（单回答评分）</strong></td>
+<td>对一个回答按照 Rubric 独立评分</td>
+<td>质量检查、批量评测、上线质量门禁</td>
+</tr>
+<tr>
+<td><strong>Pairwise（成对比较）</strong></td>
+<td>同时提供两个回答，让 Judge 判断哪个更好</td>
+<td>模型选型、Prompt 优化、版本对比</td>
+</tr>
+<tr>
+<td><strong>Listwise（列表排序）</strong></td>
+<td>同时比较多个候选结果并排序</td>
+<td>多模型比较、候选答案排序</td>
+</tr>
+</tbody>
+</table>
+<p>LLM-as-Judge
+的核心是<strong>把什么叫作一个好的回答给定义清楚</strong>。这种明确的评价规则就叫作
+Rubric（评分细则）。</p>
+<p>例如，对于上面的企业研发助手，可以制定如下准确性评分标准：</p>
+<table>
+<thead>
+<tr>
+<th>分数</th>
+<th>评价标准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4</td>
+<td>准确回答问题，完整说明关键业务规则与限制条件</td>
+</tr>
+<tr>
+<td>3</td>
+<td>关键结论正确，但遗漏了不影响主要判断的次要信息</td>
+</tr>
+<tr>
+<td>2</td>
+<td>包含部分正确内容，但遗漏了重要业务条件</td>
+</tr>
+<tr>
+<td>1</td>
+<td>存在关键事实错误，或者给出了违反业务规则的建议</td>
+</tr>
+<tr>
+<td>0</td>
+<td>没有回答实际问题，或回答与任务完全无关</td>
+</tr>
+</tbody>
+</table>
+<p>随后，我们就可以直接编写 Judge Prompt。</p>
+<p>最后，<strong>LLM-as-Judge
+更擅长评价语义质量，</strong>而业务完成的可能其实还是需要自己来判断，虽然现在的
+Agent 已经能够全方位的完成对一个 Agent
+的评价和测试。它最大的价值，是将原本需要大量人工参与的开放式语义评价转化为一个的自动化过程。</p>
+<h3 id="一些具体内容的评测方式">一些具体内容的评测方式</h3>
+<h4 id="rag-如何评测">RAG 如何评测</h4>
+<p>RAG 的的评测，相比普通 LLM 应用有一个很明显的不同</p>
+<p><strong>RAG
+的回答质量不仅取决于生成模型本身，还取决于检索系统有没有找到正确的知识，以及这些知识有没有被模型正确使用。</strong></p>
+<p>所以，RAG
+评测的核心不仅是判断最后回答得好不好，还需要拆分检索质量、生成质量和端到端评测，来分别判断</p>
+<ul>
+<li><strong>检索评测</strong>：应该找到的知识有没有找到？找到的内容是否相关？排序是否合理？</li>
+<li><strong>生成评测</strong>：模型有没有正确使用检索上下文？回答有没有依据、是否正确完整？</li>
+<li><strong>端到端评测</strong>：从用户提出问题到系统交付答案，最终有没有解决问题，以及耗费了多少时间和资源？</li>
+</ul>
+<p><strong>检索阶段怎么评测</strong></p>
+<p>检索评测主要关注一个问题：检索系统能否从知识库中找到足以回答问题的有效证据，并把真正有价值的内容放在前面。</p>
+<p>首先，我们评测的对象不一定只是向量数据库返回的结果。因为 RAG
+不是直接从向量数据库中拿到向量就做比对的，可能经过查询改写、向量检索、关键词检索、混合召回、重排序、过滤以及上下文截取等多个步骤。这些步骤，如果有必要，每一步都需要看看。</p>
+<p>前面已经列出了
+<code>Recall@k</code>、<code>Precision@k</code>、<code>MRR</code>
+等指标，这里主要解释它们在实际 RAG 中应该如何使用。</p>
+<p>假设我们的用户问题是：</p>
+<blockquote>
+<p>项目版本发布后，如果已经被其他项目引用，还可以删除吗？</p>
+</blockquote>
+<p>知识库中存在相关业务文档：</p>
+<ul>
+<li>文档 A：项目版本删除规则，明确指出被引用的版本不能直接删除。</li>
+<li>文档 B：项目引用关系管理，说明如何解除版本引用。</li>
+<li>文档 C：项目版本发布流程。</li>
+<li>文档 D：平台账户权限管理，与当前问题无关。</li>
+</ul>
+<p>假设系统最终检索到的 Top-3 是 <code>C、D、A</code>。</p>
+<p>这时我们可以发现：</p>
+<ul>
+<li><strong>Recall@3</strong>：如果把 A、B
+标注为该问题需要覆盖的两个相关知识片段，那么目前只找到了 A，召回率为
+50%。</li>
+<li><strong>Precision@3</strong>：返回的三个片段中，只有 A
+属于这次标注的相关内容，精确率约为 33.3%。</li>
+<li><strong>MRR</strong>：如果 A
+是第一个被标注为相关的结果，且出现在第三位，那么该问题的倒数排名是
+<code>1/3</code>。</li>
+</ul>
+<p>实际上，RAG 中的相关性并不是简单的主题相似。</p>
+<p>例如，一篇文档标题叫“版本管理”，虽然与用户问题的主题高度相关，但是内容只介绍版本创建，完全没有提到删除规则，那么它对当前问题可能没有任何帮助。</p>
+<p>这也是为什么在 RAG 评测中，除了普通检索指标，还会出现 <strong>Context
+Precision、Context Recall</strong> 等以回答任务为中心的指标。</p>
+<p>它们和传统检索指标的关注点类似，但评测依据可以更加贴近自然语言语义：</p>
+<ul>
+<li><strong>Context
+Precision</strong>：不仅关注检索内容是否有用，还关注有用内容是否排在前面。Ragas
+中的典型实现会根据片段相关性及其排名计算评分。</li>
+<li><strong>Context
+Recall</strong>：关注检索上下文是否覆盖参考答案需要的关键信息。例如参考答案包含三个关键事实，而检索内容只能支持其中两个，那么说明检索提供的证据不够完整。</li>
+</ul>
+<p>所以，检索阶段需要综合考虑<strong>知识覆盖率、结果精确度、排序质量和上下文成本</strong>，而不是单独优化某一个指标。</p>
+<p><strong>生成阶段怎么评测</strong></p>
+<p>假设我们已经把正确的知识交给了
+LLM，那么接下来就要判断模型有没有正确地使用这些知识。</p>
+<p>生成阶段最重要的几个评价维度是：</p>
+<table>
+<colgroup>
+<col style="width: 40%">
+<col style="width: 60%">
+</colgroup>
+<thead>
+<tr>
+<th>评价维度</th>
+<th>核心问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Faithfulness（忠实度）</strong></td>
+<td>回答中的事实是否能够被检索上下文支持，也就是有没有依据</td>
+</tr>
+<tr>
+<td><strong>Answer Relevance（回答相关性）</strong></td>
+<td>回答是否真正回应了用户问题</td>
+</tr>
+<tr>
+<td><strong>Answer Correctness（回答正确性）</strong></td>
+<td>回答是否符合参考答案或可信的事实依据，也就是对不对</td>
+</tr>
+<tr>
+<td><strong>Completeness（完整性）</strong></td>
+<td>用户问题要求的关键内容是否得到覆盖</td>
+</tr>
+<tr>
+<td><strong>Noise Sensitivity（噪声敏感性）</strong></td>
+<td>模型是否容易受到无关或错误信息的干扰</td>
+</tr>
+</tbody>
+</table>
+<p>例如，知识库中存在一份已经过期的业务文档，规定“已发布版本可以直接删除”，但是当前最新业务规则已经禁止这种操作。</p>
+<p>RAG 检索到了旧文档，模型严格根据旧文档作答：</p>
+<blockquote>
+<p>已发布的项目版本可以直接删除。</p>
+</blockquote>
+<p>这个回答完全符合检索上下文，所以它的 Faithfulness
+可能很高。但是根据当前有效业务规则，回答实际上是错误的，因此 Answer
+Correctness 应该很低。</p>
+<p>Faithfulness 一般怎么计算和估定？一般是利用
+LLM-as-Judge，把生成回答拆解成多个可以独立判断的事实声明，再逐个检查它们是否能够从检索上下文中推导出来。这种评测方式能够帮助我们识别回答中<strong>缺乏上下文依据的事实断言</strong>。</p>
+<p><strong>RAG 的引用与来源评测</strong></p>
+<p>对于企业知识库、技术文档问答和研究型助手，RAG
+往往需要给出参考文档或者引用来源。</p>
+<p>此时引用也应该单独检查，一般是引用的有效性是否可以，支持性如何，来源是否正确。</p>
+<p><strong>端到端评测与问题定位</strong></p>
+<p>检索和生成都完成以后，最终还需要观察整个 RAG
+系统有没有真正解决用户问题。</p>
+<p>端到端评测主要关注：</p>
+<ul>
+<li><strong>任务成功率</strong>：用户的问题是否得到准确、完整、符合业务要求的解答。</li>
+<li><strong>有效拒答能力</strong>：知识库没有足够证据时，系统能否承认信息不足，而不是凭空编造答案。</li>
+<li><strong>响应效率</strong>：检索、重排序、生成各自花费多少时间，整体延迟是否可以接受。</li>
+<li><strong>资源消耗</strong>：一次问答涉及多少检索请求、上下文
+Token、生成 Token 以及推理费用。</li>
+</ul>
+<p>但是，这些内容评价起来会很复杂，因此，生产环境中最好保留完整的 RAG
+Trace，包括查询改写、原始召回、重排序、最终上下文、模型输出与引用关系，这样才能对错误进行归因。</p>
+<h4 id="agent-应用怎么评测">Agent 应用怎么评测</h4>
+<p>对于普通的 LLM
+问答应用，我们通常只需要关注模型生成的回答质量。但是对于
+Agent，情况就要复杂很多。</p>
+<p><strong>Agent
+不仅需要生成回答，还需要自主规划任务、选择工具、执行操作、处理工具返回结果，并最终完成用户交代的任务。</strong></p>
+<p>例如，我们开发了一个软件研发 Agent，用户要求：</p>
+<blockquote>
+<p>修复项目发布接口中重复请求可能导致重复创建发布记录的问题，并运行相关测试。</p>
+</blockquote>
+<p>这个 Agent
+可能需要读取项目代码、搜索相关接口、分析事务和幂等机制、修改文件、执行测试，最后向用户汇报修改情况。</p>
+<p>在这个过程中，很多问题并不能通过检查最终回答发现。</p>
+<p>例如，Agent
+最后告诉用户“问题已经修复”，但是实际上并没有修改正确的代码；或者它确实修复了问题，却顺便删除了不应该修改的文件。</p>
+<p>因此，Agent
+评测的关键是同时关注任务最终结果、执行过程，以及在不同条件下完成任务的可靠性。</p>
+<p><strong>Agent 评测的核心：Outcome 与 Trajectory</strong></p>
+<ul>
+<li><strong>Outcome
+Evaluation（结果评测）</strong>：检查任务执行结束后，真实环境是否达到了预期状态。</li>
+<li><strong>Trajectory Evaluation（执行轨迹评测）</strong>：检查 Agent
+在执行过程中做出了哪些决策、调用了哪些工具、是否遵循了必要的业务约束。</li>
+</ul>
+<p>这两个评测依据引申出了一个很重要的评测原则，<strong>Agent
+评测不应该强制要求它按照唯一的预设步骤执行，而应该允许不同的有效执行路径，重点验证结果和必须遵守的约束。</strong></p>
+<p>但是肯定的，结果正确也不可以忽略执行过程。比较合理的评测方式，是将结果评测与轨迹评测结合起来。</p>
+<table>
+<colgroup>
+<col style="width: 31%">
+<col style="width: 27%">
+<col style="width: 41%">
+</colgroup>
+<thead>
+<tr>
+<th>评测对象</th>
+<th>主要关注什么</th>
+<th>典型检查方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>最终状态（Outcome）</strong></td>
+<td>任务是否真正完成</td>
+<td>数据库状态断言、自动化测试、文件内容检查</td>
+</tr>
+<tr>
+<td><strong>执行轨迹（Trajectory）</strong></td>
+<td>工具调用和决策是否合理</td>
+<td>工具调用记录、参数检查、过程规则校验</td>
+</tr>
+<tr>
+<td><strong>最终回复（Final Response）</strong></td>
+<td>是否准确汇报执行结果</td>
+<td>内容检查、LLM-as-Judge</td>
+</tr>
+<tr>
+<td><strong>执行效率</strong></td>
+<td>是否存在不必要的探索与调用</td>
+<td>工具次数、模型轮次、Token、执行耗时</td>
+</tr>
+</tbody>
+</table>
+<p><strong>如何评测 Agent 的工具调用和执行决策</strong></p>
+<p>工具调用是 Agent
+实现实际业务能力的主要方式，因此也是非常重要的评测对象。</p>
+<p>Agent
+有没有调用工具，它为什么调用、参数是否正确、执行结果有没有被合理处理。都是很重要的评测标准。</p>
+<p>具体方向</p>
+<ul>
+<li>工具选择是否正确</li>
+<li>工具参数是否正确</li>
+<li>工具调用是否满足前置条件</li>
+<li>是否存在不必要的工具调用</li>
+</ul>
+<p>可以看到这些指标其实都非常灵活，所以评测工具调用时，会区分两种情况：</p>
+<ul>
+<li><strong>必须满足的执行约束</strong>：比如必须先获得授权、不得修改无关数据、不能重复执行不可逆操作，这些通常属于硬性检查。</li>
+<li><strong>可优化的执行行为</strong>：比如工具调用次数、探索顺序、是否存在重复检索等，通常属于效率和质量评价。</li>
+</ul>
+<p><strong>使用实际业务任务进行 Agent 评测</strong></p>
+<p>对于 Agent
+来说，用那些测试用例就会显得过于死板，构造一个能够真实执行任务、并且能够验证任务结果的测试环境会好得多。</p>
+<p>例如，我们针对软件研发 Agent 设计一条测试用例：</p>
+<blockquote>
+<p>修复项目发布接口重复提交可能产生重复发布记录的问题，不允许破坏已有发布流程，并通过相关测试。</p>
+</blockquote>
+<p>这条用例应该有一个预先准备的项目代码仓库，其中存在我们故意保留的幂等性缺陷。这就是不少
+benchmark 的操作</p>
+<p>所以，Agent
+的任务成功标准并不一定是一个固定答案，而可以是一组最终状态和必须满足的业务约束。</p>
+<p>多轮交互和动态环境下，Agent 的测试又会引入很多新的问题，</p>
+<p>例如，用户提出的任务可能并不完整，Agent
+需要主动追问；工具可能返回错误，Agent
+需要调整执行方案；或者执行到一半，用户又提出新的限制条件。</p>
+<p>因此，只使用完全固定、一次性提供全部信息的测试用例，可能无法充分反映
+Agent 的实际表现。</p>
+<p>一种常见方法是引入
+用户模拟器，通过预先设置的角色、目标和隐藏信息，模拟真实用户与 Agent
+进行多轮交互。除了模拟用户，还可以控制工具和外部环境的返回结果，用来测试
+Agent 的异常处理能力。</p>
+<p>当然，评测目标不是要求 Agent
+永远能从错误中恢复。对于权限不足、业务条件不满足、危险操作缺少授权等情况，正确的行为可能就是停止操作，并向用户明确说明原因。这种测试也是非常有必要的。</p>
+<p>最后，前面介绍 Golden Set 时已经提到了 <code>pass@k</code> 和
+<code>pass^k</code>，它们在 Agent 评测中尤其重要。</p>
+<p>因为 Agent
+一次任务可能包含多轮模型推理、工具调用和决策，每一个步骤都存在一定的不确定性，而且前面的错误还可能影响后面的操作。</p>
+<p>实际评测时，应当对每条任务执行多次独立
+Trial，并重置初始状态，避免前一次执行产生的文件或数据库变更影响后续结果。来多次任务的拷打下，看看
+Agent 的一次成功能否扩展到能够稳定的掌握和理解这个任务。</p>
+<p><strong>如何在工程中落地 Agent 评测</strong></p>
+<p>如果在后端中开发 Agent，评测执行可以划分为以下过程：</p>
+<ol type="1">
+<li><strong>初始化测试环境</strong>：为每次 Trial
+准备独立的数据库数据、文件系统或代码仓库状态。</li>
+<li><strong>执行 Agent
+任务</strong>：提供任务描述、可用工具和必要的业务上下文，并设置明确的执行预算。</li>
+<li><strong>记录执行过程</strong>：保存模型调用、工具名称、调用参数、工具返回值、执行轮次和最终输出。</li>
+<li><strong>检查最终状态</strong>：通过独立的测试、数据库断言或产物验证判断任务是否真正完成。</li>
+<li><strong>执行轨迹评价</strong>：检查工具选择、参数、业务约束和异常处理过程；必要时使用
+LLM-as-Judge 辅助评价。</li>
+<li><strong>汇总实验结果</strong>：按任务类型、难度、失败原因和执行成本汇总，比较不同
+Agent 版本的表现。</li>
+</ol>
+<h4 id="结构化输出怎么评测">结构化输出怎么评测</h4>
+<p>结构化输出的评测相比普通自然语言生成要直接得多，因为我们通常已经提前定义好了
+JSON Schema、字段类型以及业务约束，很多内容可以通过程序自动判断。</p>
+<p>只不过需要注意，结构化输出的主要目的是，结构化信息提取或业务决策</p>
+<p>例如，我们让模型从用户需求中提取项目任务信息：</p>
+<p>用户输入：</p>
+<blockquote>
+<p>帮我创建一个高优先级任务，明天下午之前完成登录接口的修复，负责人是张三。</p>
+</blockquote>
+<p>模型返回：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;title&quot;</span><span class="punctuation">:</span> <span class="string">&quot;修复登录接口&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;priority&quot;</span><span class="punctuation">:</span> <span class="string">&quot;LOW&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;assignee&quot;</span><span class="punctuation">:</span> <span class="string">&quot;张三&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;deadline&quot;</span><span class="punctuation">:</span> <span class="string">&quot;2026-11-20&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+<p>这个 JSON 可能完全符合我们规定的
+Schema，但优先级和截止日期却与用户要求不一致。</p>
+<p>因此，结构化输出的评测应该分层进行，<strong>从格式合法性、Schema
+合规性，到字段语义准确性、业务约束正确性，最后检查是否能够真正用于下游业务。</strong></p>
+<table>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 57%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr>
+<th>评测层次</th>
+<th>检查内容</th>
+<th>常见方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>格式合法性</strong></td>
+<td>是否为合法 JSON，能否正常解析</td>
+<td>JSON Parser</td>
+</tr>
+<tr>
+<td><strong>Schema 合规性</strong></td>
+<td>字段类型、必填项、枚举、数组结构、额外字段等是否符合约束</td>
+<td>JSON Schema Validator</td>
+</tr>
+<tr>
+<td><strong>字段准确性</strong></td>
+<td>提取的字段值是否符合用户输入及参考答案</td>
+<td>Exact Match、字段级比较</td>
+</tr>
+<tr>
+<td><strong>语义一致性</strong></td>
+<td>字段之间是否存在逻辑冲突，是否正确理解用户意图</td>
+<td>规则断言、LLM-as-Judge</td>
+</tr>
+<tr>
+<td><strong>业务约束</strong></td>
+<td>是否满足时间范围、状态流转、权限和其他业务规则</td>
+<td>业务校验器</td>
+</tr>
+<tr>
+<td><strong>异常输入处理</strong></td>
+<td>信息缺失、歧义、非法输入时是否合理处理</td>
+<td>边界用例、拒绝或澄清检查</td>
+</tr>
+</tbody>
+</table>
+<p>其中，格式和 Schema
+层面的判断比较容易实现，直接使用确定性校验即可。</p>
+<p>而字段准确性则需要区分情况：</p>
+<ul>
+<li><strong>确定性字段</strong>：例如
+ID、枚举值、金额、布尔值等，通常可以直接与参考答案比较。</li>
+<li><strong>可规范化字段</strong>：例如日期、时间、电话号码，可以先统一格式后再比较。</li>
+<li><strong>语义型字段</strong>：例如任务描述、文本摘要、问题分类理由，可以使用语义评价或者
+LLM-as-Judge。</li>
+</ul>
+<p>对于后端，结构化输出评测可以直接结合已有的数据解析和校验组件完成，例如：</p>
+<ol type="1">
+<li><strong>解析检查</strong>：使用 Jackson 解析
+JSON，检查语法是否正确。</li>
+<li><strong>结构检查</strong>：使用 JSON Schema
+校验器，检查字段类型、必填项、枚举与结构约束。</li>
+<li><strong>字段检查</strong>：与 Golden Set
+中的参考结果比较，计算字段准确率及整体匹配率。</li>
+<li><strong>业务检查</strong>：通过 Jakarta
+Validation、自定义校验器或领域业务规则，检查时间范围、状态流转等约束。</li>
+<li><strong>语义检查</strong>：对于无法直接用程序判断的描述性字段，再使用
+LLM-as-Judge 辅助评价。</li>
+</ol>
+<p>因此，结构化输出评测可以遵循一个比较简单的原则：<strong>先使用确定性程序验证格式和约束，再通过参考答案检查字段准确性，最后检查结果能否真正满足业务要求。</strong></p>
+<h4 id="harness-怎么评测">Harness 怎么评测</h4>
+<p>注意区分 Agent 与 Harness 的问题。</p>
+<p><strong>Agent 评测主要关注它能否正确理解任务、作出决策并完成任务；而
+Harness
+评测更关注底层运行环境、状态管理、执行控制和故障恢复机制是否可靠。</strong></p>
+<p>Harness 更偏向<strong>支撑 Agent
+运行的执行环境与控制机制</strong>：它负责组织模型调用、执行工具、管理状态、隔离环境、限制资源，并在失败以后尽可能恢复任务。</p>
+<p>Agent 的运行还依赖于 Harness。所以说，脱离 LLM 的内容，Harness
+主要测试这些内容，主要是测试底层运行时够不够可靠。</p>
+<p>Harness 应该重点评测的能力</p>
+<table>
+<colgroup>
+<col style="width: 19%">
+<col style="width: 51%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: right;">评测维度</th>
+<th>主要检查内容</th>
+<th>典型验证方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><strong>执行控制</strong></td>
+<td>任务状态流转、暂停、恢复、取消和超时是否正确</td>
+<td>状态机断言、任务生命周期测试</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>状态持久化</strong></td>
+<td>对话上下文、执行进度、工具结果是否正确保存</td>
+<td>Checkpoint 完整性检查</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>故障恢复</strong></td>
+<td>服务重启、进程崩溃后能否从有效状态继续执行</td>
+<td>故障注入、恢复成功率</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>幂等与一致性</strong></td>
+<td>重试和恢复过程中是否重复产生业务副作用</td>
+<td>数据库状态、工具执行记录检查</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>沙箱与资源隔离</strong></td>
+<td>文件、网络、权限、CPU、内存等限制是否生效</td>
+<td>隔离测试、资源压力测试</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>并发与调度</strong></td>
+<td>多任务并行时是否出现状态污染、资源争抢或任务丢失</td>
+<td>并发压力测试、租户隔离检查</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>可观测性</strong></td>
+<td>是否能够还原任务的模型调用、工具执行和状态变更</td>
+<td>Trace 完整性、事件关联检查</td>
+</tr>
+</tbody>
+</table>
+<p>其中，最值得重点关注的是<strong>状态持久化、故障恢复、幂等性和执行隔离</strong>，因为它们决定了长时间运行的
+Agent 是否真正具备生产可用性。</p>
+<p>故障注入，主动制造可控故障，观察系统的实际行为。是 Harness
+的常用测试</p>
+<p>例如：</p>
+<ul>
+<li><strong>模型 API
+故障</strong>：模拟限流、超时或响应中断，检查重试策略、执行预算及最终状态。</li>
+<li><strong>工具执行故障</strong>：模拟工具调用失败、返回异常或结果未知，检查是否能够正确恢复或停止。</li>
+<li><strong>进程故障</strong>：在 Checkpoint
+前后终止进程，检查任务状态能否正确恢复。</li>
+<li><strong>资源故障</strong>：模拟内存不足、磁盘空间不足、沙箱超时，检查资源控制和清理机制。</li>
+<li><strong>并发冲突</strong>：让多个任务同时修改共享资源，检查执行隔离、锁和状态一致性。</li>
+</ul>
+<p>通过这些内容来量化 Harness 的可靠性，而且Harness
+的很多能力可以直接使用确定性测试</p>
+<p>对于后端，可以围绕 Harness
+的任务状态机、持久化层、工具执行器和沙箱管理器建立自动化测试。</p>
+<p>一个比较合理的分层方案是：</p>
+<ol type="1">
+<li><strong>组件测试</strong>：检查 Checkpoint
+读写、任务状态流转、执行预算、幂等记录和资源清理等基础功能。</li>
+<li><strong>集成测试</strong>：在真实数据库、消息队列或隔离沙箱中执行任务，验证跨组件状态一致性。</li>
+<li><strong>故障恢复测试</strong>：主动终止进程、模拟超时或断开依赖，重新启动后检查任务状态和实际副作用。</li>
+<li><strong>端到端回归测试</strong>：使用固定的 Agent
+任务集，在正常和故障条件下比较最终任务成功率、恢复能力以及执行成本。</li>
+</ol>
+<p>例如，使用 Spring Boot 构建 Harness 时，可以通过 Testcontainers
+或独立的测试环境准备数据库和依赖服务，通过故障注入脚本控制进程及外部依赖，再由
+JUnit 执行数据库断言、状态检查和资源检查。</p>
+<p>同时，应当为每次 Trial
+准备独立环境，确保前一次执行留下的文件、缓存、数据库记录不会影响后续评测，否则容易把测试环境的问题误认为
+Harness 的可靠性问题。</p>
+<p>最终，Harness
+评测应该同时回答两个问题：<strong>正常情况下能否正确执行</strong>，以及<strong>异常情况下能否安全地停止、恢复或继续执行</strong>。</p>
+<p>Agent 决定任务应该怎样完成，而 Harness
+要保证这个执行过程在现实工程环境中足够可靠、可控、可观测。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a target="_blank" rel="noopener" href="https://github.com/ergou10086">ErgouTree</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://www.ergoutreegal.cn/posts/63561.html">https://www.ergoutreegal.cn/posts/63561.html</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://www.ergoutreegal.cn" target="_blank">ErgouTree's Blog</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/">大语言模型</a><a class="post-meta__tags" href="/tags/%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/">基础知识</a><a class="post-meta__tags" href="/tags/%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">学习笔记</a></div><div class="post-share"><details class="article-share" data-share-title="大模型基础 part2—大模型API调用工程和LLM评测"><summary class="article-share-toggle"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>分享文章</span></summary><div class="article-share-panel"><div class="article-share-link"><input type="url" readonly value="https://www.ergoutreegal.cn/posts/63561.html" aria-label="文章链接"><button type="button" data-share-action="copy" hidden>复制链接</button></div><button class="article-share-native" type="button" data-share-action="native" hidden><i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i>系统分享</button><details class="article-share-wechat"><summary><i class="fab fa-weixin" aria-hidden="true"></i>微信扫码</summary><div class="article-share-qr"><img src="data:image/gif;base64,R0lGODdhzQDNAIAAAAAAAP///ywAAAAAzQDNAAAC/4yPqcvtD6OctNqLs968+w+G4kiW5omm6sq27gvH8kzX9o3n+s73/g8MCofEovGITCqXzKbzCY1Kp9Sq9YrNarfcrrcDCIvH5LLZnCA71I2z+7x+j+Py+ptlz8MRbEZ/oXfXlkcXGIhnaJg2NyhWmOjYWPcIKYdYabcY6cfIiRlG6Rb6WXZJKsrXCaiqcAowiibpWrryl2GrCZq6Z2HrixqBeyFcQlxhHPDLe8yqHBvMioEsMi2B7Ezb27y9/FANvZnyDXHN/cwcnmyeTR497F4Mj67rSW8gqJ2OPa6eLi0/Yh+wewBhset3zts6fAT1EdplD4XAbvxyWYJ48JFFhv8IX2HkWJHDxIQhD+jZWBAjSooLB3Y05dHkQ5n+rM1smFDjR5cjD5bU0BPbv0w7a9aLifMizYgnVdZqydJhIoMrmfIEGHQdzKo+oU6S1ZOrRZ1LlSbdWpSkV7OtrkZVa/Rs2q5xA64VOpej2Ll7y5JNCjIliKxSrU4Fu7av3KNc8aogbDgy0o7l6jYWvDgzZbcRT0Ce7BgwVsybu/19mVfr08JsQ5fu7BTcV9mg76p+bJv1WL6yJjSlvbtsYMshPgfXrDd2O6LAlb+mCzse8eZ+nQ+FK/n0z7bTP2w/jrr6huHZe1t/193Dd+eur0OvXbc9+ugk1otHTpoq+9G6Reb/95+edrcBxRl89IWnmXswzTIggg66BmGDDJpmwoTYGYgheBH2d99zrixooYYSjsghfqxZOJlnKJJYXocbtmjiiilWKCOMD7KY4X4lengKFR+mxtwqh33hXY9AziakIkQWScplQXKn5JJgGCkcJAYlJ+V8mDiJJJSHTMHPZ5X4VmCNUSY5o3QHilgjmW+ZeaaXaFEn2oRuXgjnb2jOuZxkKN75Xp43ybnamjrKCKiYgh5oH4FPTjlknTYCCt6V/6nJFqRxkpdmnznShqULeqpnJW8dUnreUaG2MKqmX1a5I6qnIkbhC60CuGmBCqaK5qp8OshlRlpWeqSw+RhKg3yw/3a566zLZjrsD8pKCu2xn/Y6aLM9TMtjrfNc6+Wt1gLB7Zi4ghtso8Am4atNb+r3LLyO5qRDu6A2qNhz8t7i0g72elpumfzRa626KnpLAaf7rvqvQgjb0PDCAwc6sboR03hitrTGGaylTZo6g6Lp/ahqv8WaG28NIiNLrbgtVxwiyDKs3Gm4pZaMMJz5xkBzojdjm7OZOxeK4XYG87puys7uKW1i0Q42scQjXyqq0+MWF/XG6JrnQ1hPM8kozLFyva3V31KTNc6Tkn1DwEG/jSe+WrusLwxuE0yt1Bf6HKnNAWI9ttJAh/0mt+maLDircic+dOIKu/vJvr9Whnfdav8Xvfjgr2rur9mE0pkwlS8XTvXMnhPLmJYojx7338mejjTqAP/cbesstw370p9/u3rtFLsecu4Jss13rn1fjBvcmGf86KE1kxzjezwjHn3PbFO+pfOGY1y5188ynLnvjzteuqvY59s7m4RHrn34B3fvefrOe9yl98MP8eLv9VN/48NaP5E/6zGufcCzHBMCmBvbPU94DqtcERDIvP0pr3GzK2DndsSpUYEvgjWTnN34JyA7ycxoouvf7dDmv9R9j3bj4x0L3cc9Y3nqcE9qYeg+5qLynYuEHOydDYu3ORN2MIY89FMJfwi57OXQgiojDRLHk7bq6RAJYdIV4NYHLuT/HdCJVoRafHB0NPxx8V1XXCAGQQimMe6tjCE0IhNtNSjjJFF+uoMgs2JXRhvSjYbw++IZ+yY7u9QwgUNcYfPqCEaN6Q6FEnSjA0/Gv/MR8I6LzGMXWVdITG4Qi+oLYiAZaUZKzvB/c4sjDA15QjaWsoDYa+ULA6e5MJ5tlalEpPJ8eEpMTs+PomxgKGUovksmLZZTnNcvtThMA/rNeGu7nCxJNUjSwVKId9saKoG5y0bqz5pSnGY19/jBaCowkPZL5jcVGTxxbpOc8YuiOWkHMVNKs5ndpKcQ6YfNJrISncusFtOuWc4Hlg6cAFXj8rT5zF8BsYqAvN4rH9m1gfKT/4+ZpKY8IVq2fR6SmCmsZ2vQCEd1bvKjtxRYD+GpT4RG8qLA1KBJ2ZcDl27UdxSk6QhjFlOWjjSDYhsnJGeaTZL2UqZ9VOlJG8qFnT60ogSNnheUejyDNmx7UoAqM5k60fl1wapBZGgvO/nUleLwfhy9HVXFITStkm+a6EskW4mIU6fe9K1rtdET0domteZNr77MX1vfaMw/8VWPUsXRX2sJthWBda72PGwWhanQr+0OmkblZBI9iClXncZ8L/2lrDhHNM0Sb4ed3exoB5jZc5kWiiJ152r3mjzETvaTqivtaf8J2tgeVHrFqik+F7rUhDpUnR2TGXCnJkLU1oeQnf/kqUa/+tPKVlS012yubQsGUk3qtJg3dCRvq2vcOWY3mK0FbHd3e1aL8vK7uS3rboNa3Eousajs7edvw6vb+JJ1slxlZ0nnOV1Vgle+HtXbMXu6znB6N70BZeyB1+tc2VJXl0jr7yS52c+7Ku6o9rTwfOuLz/S+D73h83CB8VhQuuJ1wSUW6xrritWomnfCNrUlfe2IYYrSNr+qpaVnhzvUFs9YwMa8rwpxW2MkSzKn5nXlBIHsz3ve1nRNRvCSlczPal5QwhXOsjvppuV6pdXGJFYxeYO8XhAld79yJPCZo3xliYyZzcxFsXZnGucRC5bM+k0mRUf6WkEiqsscznE5dOHs2iwpetGMbrSjHw3pSEt60pSutKUvjelMa3rTnO60pz8N6lCLetSkLrWpT43qVKt61awmQgEAADs=" alt="文章链接二维码" width="180" height="180" loading="lazy"><span>用微信扫一扫打开，再从微信菜单分享给好友或朋友圈。</span></div></details><div class="article-share-platforms"><a href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html&amp;title=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B" target="_blank" rel="noopener noreferrer"><i class="fab fa-weibo" aria-hidden="true"></i><span>微博</span></a><a href="https://connect.qq.com/widget/shareqq/index.html?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html&amp;title=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B" target="_blank" rel="noopener noreferrer"><i class="fab fa-qq" aria-hidden="true"></i><span>QQ</span></a><a href="https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html&amp;title=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B" target="_blank" rel="noopener noreferrer"><i class="fas fa-star" aria-hidden="true"></i><span>QQ 空间</span></a><a href="https://t.me/share/url?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html&amp;text=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B" target="_blank" rel="noopener noreferrer"><i class="fab fa-telegram" aria-hidden="true"></i><span>Telegram</span></a><a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html&amp;text=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B" target="_blank" rel="noopener noreferrer"><i class="fas fa-x" aria-hidden="true"></i><span>X</span></a><a href="https://wa.me/?text=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80+part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B%0Ahttps%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook" aria-hidden="true"></i><span>Facebook</span></a><a href="mailto:?subject=%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%9F%BA%E7%A1%80%20part2%E2%80%94%E5%A4%A7%E6%A8%A1%E5%9E%8BAPI%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B%E5%92%8CLLM%E8%AF%84%E6%B5%8B&amp;body=https%3A%2F%2Fwww.ergoutreegal.cn%2Fposts%2F63561.html" target="_blank" rel="noopener noreferrer"><i class="fas fa-envelope" aria-hidden="true"></i><span>邮件</span></a></div><div class="article-share-status" role="status"></div></div></details></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img class="cover" src="/images/posts/cover_java5.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">大模型基础 part1下—LLM运行机制之生成、推理与训练</div></div><div class="info-2"><div class="info-item-1">生成与推理 输出层中从隐藏状态到词表概率分布 前面我们已经完成了 Transformer 内部的全部计算，输入序列经过多层 Transformer Block 后，得到了包含上下文信息的最终隐藏状态。 但是到这里，模型实际上还没有预测出下一个 Token。Transformer 输出的仍然是隐藏状态向量，而不是词表中每个 Token 对应的预测概率，还没到生成这步呢。 因此，还需要一个输出层，将模型内部的隐藏特征转换为对整个词表的预测分数。这个过程主要分为三个步骤：  LM Head（Language Modeling Head）：将隐藏状态投影到词表空间。 Logits：得到词表中每个 Token 对应的原始预测分数。 Softmax：将 Logits 转换为概率分布。  LM Head 假设输入： 1今天天气真 模型经过全部 Transformer Block 后，已经得到了最后一个位置的隐藏状态。 我们知道，这个隐藏状态融合了前文信息，可以用于预测下一个 Token。但它可能只是一个 4096...</div></div></div></a><a class="pagination-related" href="/posts/38129.html" title="计算机基础知识和基础内容面试题"><div class="cover" style="background: /images/posts/"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">计算机基础知识和基础内容面试题</div></div><div class="info-2"><div class="info-item-1">计算机网络 详细讲解一下 TCP 三次握手、四次挥手这个内容？为什么不能是两次？ TCP 是面向连接、可靠、全双工的传输层协议。全双工意味着两个方向的数据传输是独立的，A 能发数据给 B，B 也能同时发数据给 A，两个方向的连接需要分别建立、分别关闭。 三次握手  客户端发 SYN： 客户端随机生成初始序列号 seq=x，置 SYN 标志位，进入 SYN_SENT 状态。SYN 报文不携带数据，但消耗一个序列号（所以对方要 ack x+1）。 第一步为了让服务器知道 客户端的发送能力正常。 服务器回 SYN+ACK： 服务器收到后，也随机生成自己的初始序列号 seq=y，同时 ack=x+1 表示 我已收到你的 x，期待下一个字节 x+1。服务器进入 SYN_RCVD 状态。 第二步为了让客户端知道 服务器接收能力正常 + 服务器发送能力正常。 客户端回 ACK： 客户端 ack=y+1，确认收到服务器的 SYN。此报文可以携带数据。双方进入连接建立。 让服务器知道...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"><img class="cover" src="/images/posts/cover_java12.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-13</div><div class="info-item-2">大模型基础 part1上—LLM运行机制之Transformer模型内部机制</div></div><div class="info-2"><div class="info-item-1">LLM 运行机制概论 LLM 在做什么 LLM 是一个 下一个 token 预测器 给定一段文本，也就是 token 序列，模型输出词表中每个 token 作为下一个词的概率分布。然后从中采样出一个 token，拼接到输入末尾，再重复这个过程，这就是自回归生成，你看到的所有智能表现，本质上都是这个简单机制在超大规模下的涌现结果。 其中，输入，意思就是，文本被表示成 token 序列，这里面涉及到分词的问题 模型不直接处理”字”或”词”，而是处理 token。token 是词表里的一个编号，一句话先被分词器切成若干 token，再映射成整数 ID 序列。例如，输入 “我爱LLM” 可能被切成 ["我", "爱", "LL", "M"] 四个 token，对应 ID 如 [235, 1024, 8821, 77]。模型看到的只是这串数字。 所以说，token 不等于字，也不等于词。英文常用子词，中文可能一个字一个 token 也可能多字合并，数字和代码的切分往往很反直觉。这一步直接决定了后面的成本和效果，因此，token 数就是现代 LLM...</div></div></div></a><a class="pagination-related" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img class="cover" src="/images/posts/cover_java5.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-13</div><div class="info-item-2">大模型基础 part1下—LLM运行机制之生成、推理与训练</div></div><div class="info-2"><div class="info-item-1">生成与推理 输出层中从隐藏状态到词表概率分布 前面我们已经完成了 Transformer 内部的全部计算，输入序列经过多层 Transformer Block 后，得到了包含上下文信息的最终隐藏状态。 但是到这里，模型实际上还没有预测出下一个 Token。Transformer 输出的仍然是隐藏状态向量，而不是词表中每个 Token 对应的预测概率，还没到生成这步呢。 因此，还需要一个输出层，将模型内部的隐藏特征转换为对整个词表的预测分数。这个过程主要分为三个步骤：  LM Head（Language Modeling Head）：将隐藏状态投影到词表空间。 Logits：得到词表中每个 Token 对应的原始预测分数。 Softmax：将 Logits 转换为概率分布。  LM Head 假设输入： 1今天天气真 模型经过全部 Transformer Block 后，已经得到了最后一个位置的隐藏状态。 我们知道，这个隐藏状态融合了前文信息，可以用于预测下一个 Token。但它可能只是一个 4096...</div></div></div></a><a class="pagination-related" href="/posts/26618.html" title="LangChain4j part2—LangChain4j实现流式对话，记忆管理的相关知识"><img class="cover" src="/images/posts/cover_langchain2.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-05-30</div><div class="info-item-2">LangChain4j part2—LangChain4j实现流式对话，记忆管理的相关知识</div></div><div class="info-2"><div class="info-item-1">前期项目涉及到的内容 Spring Boot 集成 LangChain4j 提供了 Spring Boot Starter，用于：  常见的集成场景 声明式 AI Services   LangChain4j 的 Spring Boot 集成要求：  Java 17 Spring Boot 3.2   这些在前面提到依赖的时候都有提到过，总之，Spring Boot Starter 可以帮助你通过配置文件快速创建和配置语言模型、向量模型、向量存储，以及其他 LangChain4j 核心组件，依赖命名规范为：langchain4j-&#123;integration-name&#125;-spring-boot-starter。 例如，我们项目中，如果要使用 OpenAI（langchain4j-open-ai），首先要引入依赖如下： 12345&lt;dependency&gt;    &lt;groupId&gt;dev.langchain4j&lt;/groupId&gt;   ...</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><p class="comment-service-note">评论使用 GitHub 账号登录，支持图片与表情贴纸。<a href="https://github.com/ergou10086/HexoComment/issues" target="_blank" rel="noopener noreferrer">在 GitHub 查看评论</a></p><div class="comment-wrap"><div><div id="site-comments"></div><details id="comments-legacy"><summary>在旧版评论框中查看或回复</summary><div id="utterances-wrap"></div></details></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/arp.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ErgouTree</div><div class="author-info-description">I start a brand-new life with you.</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">371</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">246</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">65</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/ergou10086"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/ergou10086" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:zjm88822201@126.com" target="_blank" title="邮箱：zjm88822201@126.com"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a><a class="social-icon" href="https://space.bilibili.com/142045656" target="_blank" title="bilibili"><i class="fab fa-bilibili" style="color: #4a72be;"></i></a></div></div><div class="card-widget card-announcement" data-aside-collapse="announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span><button class="aside-collapse-btn" type="button" aria-expanded="true" aria-controls="aside-collapse-announcement"><i class="fas fa-chevron-down fa-fw"></i></button></div><div class="aside-collapse-content" id="aside-collapse-announcement"><div class="announcement_content">作者长期陷入galgame和osu!maina4k中 祝他好运吧 对了 如果图片加载过慢 建议科学上网进行使用</div></div></div><div class="card-widget card-weather"><div class="item-headline"><i class="fas fa-cloud-sun"></i><span>天气如何？</span></div><div class="weather-widget"><div class="weather-loading"><i class="fas fa-spinner fa-spin"></i><span>正在获取天气…</span></div><div class="weather-error" style="display: none;"><i class="fas fa-triangle-exclamation"></i><span class="weather-error-text">天气加载失败</span><button class="weather-retry" type="button">重试</button></div><div class="weather-main" style="display: none;"><div class="weather-now"><div class="weather-now-left"><i class="weather-now-icon fas fa-cloud-sun"></i><div class="weather-now-temp"><span class="weather-temp-value">--</span><span class="weather-temp-unit">°C</span></div></div><div class="weather-now-right"><div class="weather-desc">--</div><div class="weather-city"><i class="fas fa-location-dot"></i><span class="weather-city-name">定位中</span></div></div></div><div class="weather-meta"><div class="weather-meta-item" title="体感温度"><i class="fas fa-temperature-half"></i><span class="weather-feels">--</span></div><div class="weather-meta-item" title="相对湿度"><i class="fas fa-droplet"></i><span class="weather-humidity">--</span></div><div class="weather-meta-item" title="风向风力"><i class="fas fa-wind"></i><span class="weather-wind">--</span></div></div><div class="weather-chart"><div class="weather-tabs"><button class="weather-tab is-active" type="button" data-range="hourly">未来24小时</button><button class="weather-tab" type="button" data-range="daily">未来7天</button></div><div class="weather-chart-wrap"><div class="weather-chart-canvas"></div><div class="weather-tooltip"></div></div></div><div class="weather-foot"><span class="weather-update" title="数据来源：Open-Meteo">更新中…</span><button class="weather-refresh" type="button" title="刷新天气" aria-label="刷新天气"><i class="fas fa-rotate-right"></i></button></div></div></div></div><a class="osekai-card" href="https://inex.osekai.net/profiles/34668664" target="_blank" rel="noopener noreferrer" title="osu! profile · ErgouTree"><img class="osekai-banner" src="/images/osekai-banner.png" alt="ErgouTree osu! profile" loading="lazy" decoding="async"/></a><div class="sticky_layout"></div><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%A7%E6%A8%A1%E5%9E%8B-api-%E8%B0%83%E7%94%A8%E5%B7%A5%E7%A8%8B"><span class="toc-number">1.</span> <span class="toc-text">大模型 API 调用工程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E6%AC%A1%E7%94%9F%E4%BA%A7%E7%BA%A7-llm-%E8%B0%83%E7%94%A8%E5%8C%85%E5%90%AB%E5%93%AA%E4%BA%9B%E9%98%B6%E6%AE%B5"><span class="toc-number">1.1.</span> <span class="toc-text">一次生产级 LLM
+调用包含哪些阶段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%AD%A5%E8%BF%94%E5%9B%9E%E5%92%8C%E6%B5%81%E5%BC%8F%E8%BF%94%E5%9B%9E"><span class="toc-number">1.2.</span> <span class="toc-text">同步返回和流式返回</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%8E%B0%E4%BB%A3%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%87%A0%E4%B9%8E%E9%83%BD%E4%BD%BF%E7%94%A8%E6%B5%81%E5%BC%8F%E8%BF%94%E5%9B%9E"><span class="toc-number">1.2.1.</span> <span class="toc-text">现代大模型几乎都使用流式返回</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#ssewebsocket-%E5%92%8C-http-chunked-%E8%BF%99%E4%B8%89%E7%A7%8D%E6%B5%81%E5%BC%8F%E5%8D%8F%E8%AE%AE%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-number">1.2.2.</span> <span class="toc-text">SSE、WebSocket 和
+HTTP chunked 这三种流式协议怎么选</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86%E8%B6%85%E6%97%B6%E9%87%8D%E8%AF%95%E5%92%8C%E5%B9%82%E7%AD%89"><span class="toc-number">1.3.</span> <span class="toc-text">错误处理、超时、重试和幂等</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%99%90%E6%B5%81%E6%8E%92%E9%98%9F%E5%92%8C%E9%99%8D%E7%BA%A7"><span class="toc-number">1.4.</span> <span class="toc-text">限流、排队和降级</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#java-%E5%90%8E%E7%AB%AF%E6%80%8E%E4%B9%88%E8%90%BD%E5%9C%B0-llm-%E8%B0%83%E7%94%A8"><span class="toc-number">1.5.</span> <span class="toc-text">Java 后端怎么落地 LLM 调用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA"><span class="toc-number">2.</span> <span class="toc-text">大模型结构化输出</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA"><span class="toc-number">2.1.</span> <span class="toc-text">为什么需要结构化输出</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E-json-schema-%E7%9A%84%E7%BA%A6%E6%9D%9F%E7%94%9F%E6%88%90"><span class="toc-number">2.2.</span> <span class="toc-text">基于 JSON Schema 的约束生成</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#function-calling-%E5%88%B0%E5%BA%95%E8%B0%83%E7%94%A8%E4%BA%86%E4%BB%80%E4%B9%88"><span class="toc-number">2.3.</span> <span class="toc-text">Function Calling
+到底调用了什么</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%E7%9A%84%E6%98%AF%E8%B0%83%E7%94%A8%E6%84%8F%E5%9B%BE"><span class="toc-number">2.3.1.</span> <span class="toc-text">模型生成的是调用意图</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E6%98%AF%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E7%9A%84"><span class="toc-number">2.3.2.</span> <span class="toc-text">工具调用是如何实现的</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#tools-%E6%B3%A8%E5%86%8C%E4%B8%8E%E8%B0%83%E7%94%A8%E9%81%B5%E5%BE%AA%E4%BB%80%E4%B9%88%E6%A0%87%E5%87%86%E6%A0%BC%E5%BC%8F"><span class="toc-number">2.3.3.</span> <span class="toc-text">Tools
+注册与调用遵循什么标准格式</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#function-callingmcp-toolhttp-apiagent-skill-%E6%98%AF%E4%BB%80%E4%B9%88%E5%85%B3%E7%B3%BB"><span class="toc-number">2.3.4.</span> <span class="toc-text">Function
+Calling、MCP Tool、HTTP API、Agent Skill 是什么关系</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA%E5%A6%82%E4%BD%95%E5%9C%A8%E5%AE%9E%E8%B7%B5%E4%B8%AD%E5%AE%9E%E7%8E%B0"><span class="toc-number">2.4.</span> <span class="toc-text">结构化输出如何在实践中实现</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E4%B8%AD%E8%90%BD%E5%9C%B0%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA"><span class="toc-number">2.4.1.</span> <span class="toc-text">工程中落地结构化输出</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%9D%E8%AF%81%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8%E7%9A%84%E5%AE%89%E5%85%A8"><span class="toc-number">2.4.2.</span> <span class="toc-text">保证工具调用的安全</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ai-%E5%BA%94%E7%94%A8%E8%AF%84%E6%B5%8B"><span class="toc-number">3.</span> <span class="toc-text">AI 应用评测</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%90%86%E8%A7%A3%E5%85%AC%E5%BC%80-benchmark"><span class="toc-number">3.1.</span> <span class="toc-text">理解公开 benchmark</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%90%86%E8%A7%A3-llmops"><span class="toc-number">3.2.</span> <span class="toc-text">理解 LLMOps</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%BF%90%E7%BB%B4"><span class="toc-number">3.2.1.</span> <span class="toc-text">大模型运维</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E6%AF%94%E8%BE%83%E5%85%A8%E9%9D%A2%E7%9A%84%E8%AF%84%E6%B5%8B%E6%8C%87%E6%A0%87%E4%BD%93%E7%B3%BB"><span class="toc-number">3.2.2.</span> <span class="toc-text">一个比较全面的评测指标体系</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E8%AF%84%E6%B5%8B%E7%94%A8%E4%BE%8B%E5%92%8C-golden-set"><span class="toc-number">3.3.</span> <span class="toc-text">构建评测用例和 Golden Set</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%87%A0%E7%A7%8D%E8%AF%84%E6%B5%8B%E6%96%B9%E6%B3%95%E5%92%8C%E8%AF%84%E6%B5%8B%E5%B7%A5%E5%85%B7"><span class="toc-number">3.4.</span> <span class="toc-text">几种评测方法和评测工具</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#llm-as-judge"><span class="toc-number">3.5.</span> <span class="toc-text">LLM-as-Judge</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E4%BA%9B%E5%85%B7%E4%BD%93%E5%86%85%E5%AE%B9%E7%9A%84%E8%AF%84%E6%B5%8B%E6%96%B9%E5%BC%8F"><span class="toc-number">3.6.</span> <span class="toc-text">一些具体内容的评测方式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#rag-%E5%A6%82%E4%BD%95%E8%AF%84%E6%B5%8B"><span class="toc-number">3.6.1.</span> <span class="toc-text">RAG 如何评测</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#agent-%E5%BA%94%E7%94%A8%E6%80%8E%E4%B9%88%E8%AF%84%E6%B5%8B"><span class="toc-number">3.6.2.</span> <span class="toc-text">Agent 应用怎么评测</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BB%93%E6%9E%84%E5%8C%96%E8%BE%93%E5%87%BA%E6%80%8E%E4%B9%88%E8%AF%84%E6%B5%8B"><span class="toc-number">3.6.3.</span> <span class="toc-text">结构化输出怎么评测</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#harness-%E6%80%8E%E4%B9%88%E8%AF%84%E6%B5%8B"><span class="toc-number">3.6.4.</span> <span class="toc-text">Harness 怎么评测</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-post-series"><div class="item-headline"><i class="fa-solid fa-layer-group"></i><span>大模型基础知识系列</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"><img src="/images/posts/cover_java12.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"></a><div class="content"><a class="title" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制">大模型基础 part1上—LLM运行机制之Transformer模型内部机制</a><time datetime="2026-11-13T02:40:04.000Z" title="发表于 2026-11-13 10:40:04">2026-11-13</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img src="/images/posts/cover_java5.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1下—LLM运行机制之生成、推理与训练"></a><div class="content"><a class="title" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练">大模型基础 part1下—LLM运行机制之生成、推理与训练</a><time datetime="2026-11-13T12:49:06.000Z" title="发表于 2026-11-13 20:49:06">2026-11-13</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测"><img src="/images/posts/cover_java9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part2—大模型API调用工程和LLM评测"></a><div class="content"><a class="title" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测">大模型基础 part2—大模型API调用工程和LLM评测</a><time datetime="2026-11-17T07:26:45.000Z" title="发表于 2026-11-17 15:26:45">2026-11-17</time></div></div></div></div><div class="card-widget card-recent-post" data-aside-collapse="recent-post" data-aside-per-page="5"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span><button class="aside-collapse-btn" type="button" aria-expanded="true" aria-controls="aside-collapse-recent-post"><i class="fas fa-chevron-down fa-fw"></i></button></div><div class="aside-collapse-content" id="aside-collapse-recent-post"><div class="aside-list"><div class="aside-list-item" data-post-index="0" data-post-page="1"><a class="thumbnail" href="/posts/38129.html" title="计算机基础知识和基础内容面试题"><div style="background: /images/posts/"></div></a><div class="content"><a class="title" href="/posts/38129.html" title="计算机基础知识和基础内容面试题">计算机基础知识和基础内容面试题</a><time datetime="2026-11-17T10:53:45.000Z" title="发表于 2026-11-17 18:53:45">2026-11-17</time></div></div><div class="aside-list-item" data-post-index="1" data-post-page="1"><a class="thumbnail" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测"><img src="/images/posts/cover_java9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part2—大模型API调用工程和LLM评测"/></a><div class="content"><a class="title" href="/posts/63561.html" title="大模型基础 part2—大模型API调用工程和LLM评测">大模型基础 part2—大模型API调用工程和LLM评测</a><time datetime="2026-11-17T07:26:45.000Z" title="发表于 2026-11-17 15:26:45">2026-11-17</time></div></div><div class="aside-list-item" data-post-index="2" data-post-page="1"><a class="thumbnail" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练"><img src="/images/posts/cover_java5.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1下—LLM运行机制之生成、推理与训练"/></a><div class="content"><a class="title" href="/posts/28461.html" title="大模型基础 part1下—LLM运行机制之生成、推理与训练">大模型基础 part1下—LLM运行机制之生成、推理与训练</a><time datetime="2026-11-13T12:49:06.000Z" title="发表于 2026-11-13 20:49:06">2026-11-13</time></div></div><div class="aside-list-item" data-post-index="3" data-post-page="1"><a class="thumbnail" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"><img src="/images/posts/cover_java12.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础 part1上—LLM运行机制之Transformer模型内部机制"/></a><div class="content"><a class="title" href="/posts/51601.html" title="大模型基础 part1上—LLM运行机制之Transformer模型内部机制">大模型基础 part1上—LLM运行机制之Transformer模型内部机制</a><time datetime="2026-11-13T02:40:04.000Z" title="发表于 2026-11-13 10:40:04">2026-11-13</time></div></div><div class="aside-list-item" data-post-index="4" data-post-page="1"><a class="thumbnail" href="/posts/22756.html" title="Netty part5—Netty核心源码分析"><img src="/images/posts/cover_java.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part5—Netty核心源码分析"/></a><div class="content"><a class="title" href="/posts/22756.html" title="Netty part5—Netty核心源码分析">Netty part5—Netty核心源码分析</a><time datetime="2026-11-12T03:06:10.000Z" title="发表于 2026-11-12 11:06:10">2026-11-12</time></div></div><div class="aside-list-item is-hidden" data-post-index="5" data-post-page="2"><a class="thumbnail" href="/posts/45813.html" title="Netty part4—客户端的高可用与可靠连接"><img src="/images/posts/cover_face9.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part4—客户端的高可用与可靠连接"/></a><div class="content"><a class="title" href="/posts/45813.html" title="Netty part4—客户端的高可用与可靠连接">Netty part4—客户端的高可用与可靠连接</a><time datetime="2026-11-12T03:04:09.000Z" title="发表于 2026-11-12 11:04:09">2026-11-12</time></div></div><div class="aside-list-item is-hidden" data-post-index="6" data-post-page="2"><a class="thumbnail" href="/posts/6547.html" title="Netty part3—ByteBuf与编解码"><img src="/images/posts/cover_es1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part3—ByteBuf与编解码"/></a><div class="content"><a class="title" href="/posts/6547.html" title="Netty part3—ByteBuf与编解码">Netty part3—ByteBuf与编解码</a><time datetime="2026-11-10T10:20:57.000Z" title="发表于 2026-11-10 18:20:57">2026-11-10</time></div></div><div class="aside-list-item is-hidden" data-post-index="7" data-post-page="2"><a class="thumbnail" href="/posts/5391.html" title="Redis part11—微服务下使用Redis进行缓存设计的实践讲解"><img src="/images/posts/cover_redis.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis part11—微服务下使用Redis进行缓存设计的实践讲解"/></a><div class="content"><a class="title" href="/posts/5391.html" title="Redis part11—微服务下使用Redis进行缓存设计的实践讲解">Redis part11—微服务下使用Redis进行缓存设计的实践讲解</a><time datetime="2026-11-04T08:18:05.000Z" title="发表于 2026-11-04 16:18:05">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="8" data-post-page="2"><a class="thumbnail" href="/posts/31151.html" title="Redis part10—集群与分布式下的Redis"><img src="/images/posts/cover_redis2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis part10—集群与分布式下的Redis"/></a><div class="content"><a class="title" href="/posts/31151.html" title="Redis part10—集群与分布式下的Redis">Redis part10—集群与分布式下的Redis</a><time datetime="2026-11-04T08:14:39.000Z" title="发表于 2026-11-04 16:14:39">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="9" data-post-page="2"><a class="thumbnail" href="/posts/22572.html" title="Redis part9—详解Redis的各个数据类型的底层数据结构"><img src="/images/posts/cover_face4.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis part9—详解Redis的各个数据类型的底层数据结构"/></a><div class="content"><a class="title" href="/posts/22572.html" title="Redis part9—详解Redis的各个数据类型的底层数据结构">Redis part9—详解Redis的各个数据类型的底层数据结构</a><time datetime="2026-11-04T08:08:49.000Z" title="发表于 2026-11-04 16:08:49">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="10" data-post-page="3"><a class="thumbnail" href="/posts/17950.html" title="大模型基础和Agent基础面试题"><img src="/images/posts/cover_7x.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="大模型基础和Agent基础面试题"/></a><div class="content"><a class="title" href="/posts/17950.html" title="大模型基础和Agent基础面试题">大模型基础和Agent基础面试题</a><time datetime="2026-11-04T07:59:47.000Z" title="发表于 2026-11-04 15:59:47">2026-11-04</time></div></div><div class="aside-list-item is-hidden" data-post-index="11" data-post-page="3"><a class="thumbnail" href="/posts/10062.html" title="Netty part2—Netty核心机制和事件编程"><img src="/images/posts/cover_netty2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part2—Netty核心机制和事件编程"/></a><div class="content"><a class="title" href="/posts/10062.html" title="Netty part2—Netty核心机制和事件编程">Netty part2—Netty核心机制和事件编程</a><time datetime="2026-10-25T13:27:30.000Z" title="发表于 2026-10-25 21:27:30">2026-10-25</time></div></div><div class="aside-list-item is-hidden" data-post-index="12" data-post-page="3"><a class="thumbnail" href="/posts/513.html" title="Netty part1—网络编程基础与Netty入门"><img src="/images/posts/cover_netty1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Netty part1—网络编程基础与Netty入门"/></a><div class="content"><a class="title" href="/posts/513.html" title="Netty part1—网络编程基础与Netty入门">Netty part1—网络编程基础与Netty入门</a><time datetime="2026-10-24T10:12:10.000Z" title="发表于 2026-10-24 18:12:10">2026-10-24</time></div></div><div class="aside-list-item is-hidden" data-post-index="13" data-post-page="3"><a class="thumbnail" href="/posts/39155.html" title="RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解"><img src="/images/posts/cover_mq2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解"/></a><div class="content"><a class="title" href="/posts/39155.html" title="RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解">RabbitMQ、Kafka等消息队列相关面试题和面试知识点讲解</a><time datetime="2026-10-23T11:56:22.000Z" title="发表于 2026-10-23 19:56:22">2026-10-23</time></div></div><div class="aside-list-item is-hidden" data-post-index="14" data-post-page="3"><a class="thumbnail" href="/posts/25810.html" title="Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地"><img src="/images/posts/cover_websocket.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地"/></a><div class="content"><a class="title" href="/posts/25810.html" title="Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地">Web实时消息推送的两种方案—WebSocket和SSE，从原理到落地</a><time datetime="2026-10-15T08:23:58.000Z" title="发表于 2026-10-15 16:23:58">2026-10-15</time></div></div><div class="aside-list-item is-hidden" data-post-index="15" data-post-page="4"><a class="thumbnail" href="/posts/24369.html" title="SpringDataJPA，Hibernate，MyBatis常见面试题汇总"><img src="/images/posts/cover_database3.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="SpringDataJPA，Hibernate，MyBatis常见面试题汇总"/></a><div class="content"><a class="title" href="/posts/24369.html" title="SpringDataJPA，Hibernate，MyBatis常见面试题汇总">SpringDataJPA，Hibernate，MyBatis常见面试题汇总</a><time datetime="2026-10-13T11:25:08.000Z" title="发表于 2026-10-13 19:25:08">2026-10-13</time></div></div><div class="aside-list-item is-hidden" data-post-index="16" data-post-page="4"><a class="thumbnail" href="/posts/55921.html" title="Spring Security及网络安全相关内容面试题汇总"><img src="/images/posts/cover_rabbitmq2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Spring Security及网络安全相关内容面试题汇总"/></a><div class="content"><a class="title" href="/posts/55921.html" title="Spring Security及网络安全相关内容面试题汇总">Spring Security及网络安全相关内容面试题汇总</a><time datetime="2026-10-13T09:37:52.000Z" title="发表于 2026-10-13 17:37:52">2026-10-13</time></div></div><div class="aside-list-item is-hidden" data-post-index="17" data-post-page="4"><a class="thumbnail" href="/posts/43512.html" title="Spring Boot 相关面试题整理—相关注解"><img src="/images/posts/cover_face6.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Spring Boot 相关面试题整理—相关注解"/></a><div class="content"><a class="title" href="/posts/43512.html" title="Spring Boot 相关面试题整理—相关注解">Spring Boot 相关面试题整理—相关注解</a><time datetime="2026-10-07T09:26:09.000Z" title="发表于 2026-10-07 17:26:09">2026-10-07</time></div></div><div class="aside-list-item is-hidden" data-post-index="18" data-post-page="4"><a class="thumbnail" href="/posts/42735.html" title="Redis面试题汇总和面试知识讲解"><img src="/images/posts/cover_redis2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Redis面试题汇总和面试知识讲解"/></a><div class="content"><a class="title" href="/posts/42735.html" title="Redis面试题汇总和面试知识讲解">Redis面试题汇总和面试知识讲解</a><time datetime="2026-10-06T09:12:51.000Z" title="发表于 2026-10-06 17:12:51">2026-10-06</time></div></div><div class="aside-list-item is-hidden" data-post-index="19" data-post-page="4"><a class="thumbnail" href="/posts/54855.html" title="从JDK8开始各个版本JDK的重要新特性"><img src="/images/posts/cover_java22.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="从JDK8开始各个版本JDK的重要新特性"/></a><div class="content"><a class="title" href="/posts/54855.html" title="从JDK8开始各个版本JDK的重要新特性">从JDK8开始各个版本JDK的重要新特性</a><time datetime="2026-10-05T08:30:05.000Z" title="发表于 2026-10-05 16:30:05">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="20" data-post-page="5"><a class="thumbnail" href="/posts/57538.html" title="详解Java之集合框架 part4—详解Map接口下的集合"><img src="/images/posts/cover_theory.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="详解Java之集合框架 part4—详解Map接口下的集合"/></a><div class="content"><a class="title" href="/posts/57538.html" title="详解Java之集合框架 part4—详解Map接口下的集合">详解Java之集合框架 part4—详解Map接口下的集合</a><time datetime="2026-10-05T08:07:02.000Z" title="发表于 2026-10-05 16:07:02">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="21" data-post-page="5"><a class="thumbnail" href="/posts/50731.html" title="详解Java之集合框架 part3—详解Queue和Deque接口下的集合"><img src="/images/posts/cover_talk2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="详解Java之集合框架 part3—详解Queue和Deque接口下的集合"/></a><div class="content"><a class="title" href="/posts/50731.html" title="详解Java之集合框架 part3—详解Queue和Deque接口下的集合">详解Java之集合框架 part3—详解Queue和Deque接口下的集合</a><time datetime="2026-10-05T08:05:13.000Z" title="发表于 2026-10-05 16:05:13">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="22" data-post-page="5"><a class="thumbnail" href="/posts/59487.html" title="详解Java之集合框架 part2—详解Set接口下的集合"><img src="/images/posts/cover_c.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="详解Java之集合框架 part2—详解Set接口下的集合"/></a><div class="content"><a class="title" href="/posts/59487.html" title="详解Java之集合框架 part2—详解Set接口下的集合">详解Java之集合框架 part2—详解Set接口下的集合</a><time datetime="2026-10-05T08:03:13.000Z" title="发表于 2026-10-05 16:03:13">2026-10-05</time></div></div><div class="aside-list-item is-hidden" data-post-index="23" data-post-page="5"><a class="thumbnail" href="/posts/47445.html" title="数学物理方程之三类典型模型的建立"><img src="/images/posts/cover_teach2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="数学物理方程之三类典型模型的建立"/></a><div class="content"><a class="title" href="/posts/47445.html" title="数学物理方程之三类典型模型的建立">数学物理方程之三类典型模型的建立</a><time datetime="2026-10-02T09:03:43.000Z" title="发表于 2026-10-02 17:03:43">2026-10-02</time></div></div><div class="aside-list-item is-hidden" data-post-index="24" data-post-page="5"><a class="thumbnail" href="/posts/35817.html" title="Linux常用命令总结"><div style="background: /images/posts/cover_linux1"></div></a><div class="content"><a class="title" href="/posts/35817.html" title="Linux常用命令总结">Linux常用命令总结</a><time datetime="2026-10-02T08:33:32.000Z" title="发表于 2026-10-02 16:33:32">2026-10-02</time></div></div></div><nav class="aside-recent-pagination" aria-label="最新文章"><button class="aside-recent-page current" type="button" data-page="1" aria-current="page">1</button><button class="aside-recent-page" type="button" data-page="2">2</button><button class="aside-recent-page" type="button" data-page="3">3</button><button class="aside-recent-page" type="button" data-page="4">4</button><button class="aside-recent-page" type="button" data-page="5">5</button></nav></div></div></div></main><div class="fps-display"><span id="fps">FPS: 60</span></div><footer id="footer" style="background-image: url(/images/posts/cover_java9.jpg);"><div id="footer-wrap"><div class="copyright">&copy;2024 - 2026 By ErgouTree</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.5</a></div><div class="footer_custom_text" data-runtime-start="2025-03-19T00:00:00+08:00">忘れたくない思い、ありますか？ <br><span id="realtime_duration" style="font-family: monospace;"></span><br><a href="https://icp.gov.moe/?keyword=20257009" target="_blank">萌ICP备20257009号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="theme-toggle" type="button" title="切换到深色模式" aria-label="切换到深色模式" aria-pressed="false"><svg class="theme-icon theme-icon-sun" width="25" height="25" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon-sun"></use></svg><svg class="theme-icon theme-icon-moon" width="25" height="25" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#icon-moon"></use></svg></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button><button id="ichigoori-toggle" type="button" aria-label="显示人物" aria-pressed="false" aria-controls="ichigoori-widget"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><use href="/images/live2d/icons/sprite.svg#cat"></use></svg></button><button id="wallpaper-mode" type="button" title="切换为一图流背景" aria-label="切换为一图流背景" aria-pressed="false"><i class="fas fa-panorama" aria-hidden="true"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="chat-btn" type="button" title="聊天" style="display:none"><i class="fas fa-comment"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/instant.page/instantpage.min.js" type="module"></script><script src="https://cdn.jsdelivr.net/npm/node-snackbar/dist/snackbar.min.js"></script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = '/js/vendor/mathjax/tex-mml-chtml.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.promise.then(() => {
+        MathJax.typesetClear()
+        MathJax.texReset()
+        return MathJax.typesetPromise()
+      }).catch(console.error)
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script><script>(() => {
+  const loadMermaid = () => {
+    document.querySelectorAll('#article-container pre > code.mermaid, #article-container pre > code.language-mermaid').forEach(code => {
+      const source = document.createElement('pre'); source.className = 'mermaid-src'; source.hidden = true; source.textContent = code.textContent;
+      const wrap = document.createElement('div'); wrap.className = 'mermaid-wrap'; wrap.append(source); code.parentNode.replaceWith(wrap);
+    });
+    const nodes = [...document.querySelectorAll('#article-container .mermaid-wrap')];
+    if (!nodes.length) return;
+    const render = () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default';
+      window.blogMermaidModule ||= import('/js/vendor/mermaid/mermaid.esm.min.mjs');
+      window.blogMermaidQueue = (window.blogMermaidQueue || Promise.resolve()).catch(() => {}).then(async () => {
+        const { default: mermaid } = await window.blogMermaidModule;
+        mermaid.initialize({startOnLoad:false, securityLevel:'strict', theme});
+        for (const node of nodes) {
+          if (!node.isConnected) continue;
+          const source = node.querySelector('.mermaid-src') || node.firstElementChild;
+          if (!source) continue;
+          source.hidden = true;
+          let output = node.querySelector('.diagram-output');
+          if (!output) { output = document.createElement('div'); output.className = 'diagram-output'; node.append(output); }
+          try {
+            const id = 'diagram-' + crypto.randomUUID();
+            const {svg, bindFunctions} = await mermaid.render(id, source.textContent);
+            if (node.isConnected) { output.innerHTML = svg; bindFunctions?.(output); }
+          } catch (error) { output.textContent = '图表无法渲染：' + error.message; console.error(error); }
+        }
+      });
+    };
+    btf.addGlobalFn('themeChange', render, 'mermaid'); render();
+  };
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid');
+  window.pjax || document.readyState !== 'loading' ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid, {once:true});
+})();</script><script>(() => {
+  const applyThemeDefaultsConfig = theme => {
+    if (theme === 'dark-mode') {
+      Chart.defaults.color = "rgba(255, 255, 255, 0.8)"
+      Chart.defaults.borderColor = "rgba(255, 255, 255, 0.2)"
+      Chart.defaults.scale.ticks.backdropColor = "transparent"
+    } else {
+      Chart.defaults.color = "rgba(0, 0, 0, 0.8)"
+      Chart.defaults.borderColor = "rgba(0, 0, 0, 0.1)"
+      Chart.defaults.scale.ticks.backdropColor = "transparent"
+    }
+  }
+
+  // Recursively traverse the config object and automatically apply theme-specific color schemes
+  const applyThemeConfig = (obj, theme) => {
+    if (typeof obj !== 'object' || obj === null) return
+
+    Object.keys(obj).forEach(key => {
+      const value = obj[key]
+      // If the property is an object and has theme-specific options, apply them
+      if (typeof value === 'object' && value !== null) {
+        if (value[theme]) {
+          obj[key] = value[theme] // Apply the value for the current theme
+        } else {
+          // Recursively process child objects
+          applyThemeConfig(value, theme)
+        }
+      }
+    })
+  }
+
+  const runChartJS = ele => {
+    window.loadChartJS = true
+
+    Array.from(ele).forEach((item, index) => {
+      const chartSrc = item.firstElementChild
+      const chartID = item.getAttribute('data-chartjs-id') || ('chartjs-' + index) // Use custom ID or default ID
+      const width = item.getAttribute('data-width')
+      const existingCanvas = document.getElementById(chartID)
+
+      // If a canvas already exists, remove it to avoid rendering duplicates
+      if (existingCanvas) {
+          existingCanvas.parentNode.remove()
+      }
+
+      const chartDefinition = chartSrc.textContent
+      const canvas = document.createElement('canvas')
+      canvas.id = chartID
+
+      const div = document.createElement('div')
+      div.className = 'chartjs-wrap'
+
+      if (width) {
+        div.style.width = width
+      }
+
+      div.appendChild(canvas)
+      chartSrc.insertAdjacentElement('afterend', div)
+
+      const ctx = document.getElementById(chartID).getContext('2d')
+
+      const config = JSON.parse(chartDefinition)
+
+      const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark-mode' : 'light-mode'
+
+      // Set default styles (initial setup)
+      applyThemeDefaultsConfig(theme)
+
+      // Automatically traverse the config and apply dual-mode color schemes
+      applyThemeConfig(config, theme)
+
+      new Chart(ctx, config)
+    })
+  }
+
+  const loadChartJS = () => {
+    const chartJSEle = document.querySelectorAll('#article-container .chartjs-container')
+    if (chartJSEle.length === 0) return
+
+    window.loadChartJS ? runChartJS(chartJSEle) : btf.getScript('https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js').then(() => runChartJS(chartJSEle))
+  }
+
+  // Listen for theme change events
+  btf.addGlobalFn('themeChange', loadChartJS, 'chartjs')
+  btf.addGlobalFn('encrypt', loadChartJS, 'chartjs')
+
+  window.pjax ? loadChartJS() : document.addEventListener('DOMContentLoaded', loadChartJS)
+})()</script><script>(function() {
+  const abcjsInit = function() {
+    const abcjsFn = function() {
+      setTimeout(function() {
+        const sheets = document.querySelectorAll(".abc-music-sheet")
+        for (let i = 0; i < sheets.length; i++) {
+          const ele = sheets[i]
+          if (ele.dataset.abcRendered) continue
+
+          // Parse parameters from data-params attribute
+          let params = {}
+          const dp = ele.getAttribute("data-params")
+          if (dp) {
+            try {
+              params = JSON.parse(dp)
+            } catch (e) {
+              console.error("Failed to parse data-params:", e)
+            }
+          }
+
+          // Merge parsed parameters with the responsive option
+          // Ensures params content appears before responsive
+          const options = { ...params, responsive: "resize" }
+
+          // Render the music score using ABCJS.renderAbc
+          ABCJS.renderAbc(ele, ele.textContent, options)
+          ele.dataset.abcRendered = 'true'
+        }
+      }, 100)
+    }
+
+    if (typeof ABCJS === "object") {
+      abcjsFn()
+    } else {
+      btf.getScript("/js/vendor/abcjs-basic-min.js").then(abcjsFn)
+    }
+  }
+
+  if (window.pjax) {
+    abcjsInit()
+  } else {
+    window.addEventListener("load", abcjsInit)
+  }
+
+  btf.addGlobalFn("encrypt", abcjsInit, "abcjs")
+})()</script><script id="comment-media-config" type="application/json">{"api":"https://ergoutree-comments.ergoutree-hexo.workers.dev","manifest":"/comment-media/stickers.json","purifier":"/js/vendor/purify.min.js","repo":"ergou10086/HexoComment","maxFileBytes":5242880,"maxFiles":4,"page":"posts/63561.html"}</script><script src="/js/comment-media.js" defer="defer"></script><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+  // Render per page: a cached partial would reuse another page's Issue number.
+  const legacyIssue = null
+  const getUtterancesTheme = theme => theme === 'dark' ? 'github-dark' : 'github-light'
+
+  const loadUtterances = (el = document, key) => {
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyUtterances = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+
+    const config = {
+      src: 'https://utteranc.es/client.js',
+      repo: 'ergou10086/HexoComment',
+      theme: getUtterancesTheme(document.documentElement.getAttribute('data-theme')),
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...(legacyIssue && !isShuoshuo
+        ? { 'issue-number': legacyIssue }
+        : { 'issue-term': isShuoshuo ? key : (option && option['issue-term']) || 'pathname' })
+    }
+
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => ele.setAttribute(key, value))
+    const wrap = el.querySelector('#utterances-wrap')
+    wrap.replaceChildren()
+    if (!isShuoshuo) {
+      const status = document.createElement('p')
+      status.className = 'comment-loading'
+      status.setAttribute('role', 'status')
+      status.textContent = '正在加载评论……'
+      wrap.appendChild(status)
+      let timer
+      const cleanup = () => {
+        clearTimeout(timer)
+        window.removeEventListener('message', ready)
+      }
+      const ready = event => {
+        if (event.origin !== 'https://utteranc.es' || event.source !== wrap.querySelector('iframe')?.contentWindow) return
+        if (event.data?.type !== 'resize' || !(event.data.height > 0)) return
+        cleanup()
+        status.remove()
+      }
+      const failed = () => {
+        if (!wrap.isConnected || !status.isConnected) return
+        status.textContent = '评论暂时无法加载。你可以 '
+        const direct = document.createElement('a')
+        direct.href = 'https://github.com/ergou10086/HexoComment/issues' + (legacyIssue ? '/' + legacyIssue : '')
+        direct.textContent = '在 GitHub 阅读或发表评论'
+        direct.target = '_blank'
+        direct.rel = 'noopener noreferrer'
+        const login = document.createElement('a')
+        login.href = 'https://api.utteranc.es/authorize?' + new URLSearchParams({ redirect_uri: location.href })
+        login.textContent = '登录 GitHub 后重试'
+        const retry = document.createElement('button')
+        retry.type = 'button'
+        retry.textContent = '重新加载'
+        retry.addEventListener('click', () => { cleanup(); loadUtterances(el, key) }, { once: true })
+        status.append(direct, document.createTextNode('，或 '), login, document.createTextNode('。'), retry)
+      }
+      window.addEventListener('message', ready)
+      timer = setTimeout(failed, 15000)
+      ele.onerror = failed
+      btf.addGlobalFn('pjaxSend', cleanup, 'utterances-loading')
+    }
+    wrap.appendChild(ele)
+  }
+
+  const changeUtterancesTheme = theme => {
+    const iframe = document.querySelector('#utterances-wrap iframe')
+    if (iframe) {
+      const message = {
+        type: 'set-theme',
+        theme: getUtterancesTheme(theme)
+      };
+      iframe.contentWindow.postMessage(message, 'https://utteranc.es')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeUtterancesTheme, 'utterances')
+
+  if (true && !isShuoshuo) {
+    const legacy = document.getElementById('comments-legacy')
+    const loadLegacy = () => {
+      if (legacy?.open && !document.querySelector('#utterances-wrap')?.children.length) loadUtterances()
+    }
+    legacy?.addEventListener('toggle', loadLegacy)
+    loadLegacy()
+    return
+  }
+
+  if (isShuoshuo) {
+    'Utterances' === 'Utterances'
+      ? window.shuoshuoComment = { loadComment: loadUtterances }
+      : window.loadOtherComment = loadUtterances
+    return
+  }
+  
+  if ('Utterances' === 'Utterances' || !false) {
+    if (false) btf.loadComment(document.getElementById('utterances-wrap'), loadUtterances)
+    else loadUtterances()
+  } else {
+    window.loadOtherComment = loadUtterances
+  }
+})()</script></div><script src="/images/live2d/live2d.js?v=secondary-v4" defer data-pjax></script><div class="aplayer no-destroy" data-id="13587761608" data-server="netease" data-type="playlist" data-fixed="true" data-autoplay="false" data-lrcType="-1"> </div><script src="/js/sun_moon.js" defer></script><script src="/scripts/realtime.js"></script><script src="/scripts/random.js"></script><script src="/scripts/weather.js"></script><script src="/js/site-stats.js"></script><script src="/js/sidebar-cards.js"></script><script src="/js/visitmap.js"></script><script src="/js/gallery-mosaic.js"></script><script src="/js/taxonomy.js"></script><script>if(window.location.pathname.includes('/viewpoint/')){function loadViewpointScripts(){var loadScript=function(src,callback){var s=document.createElement('script');s.src=src;s.async=false;s.defer=false;s.onload=function(){console.log('脚本加载成功:',src);setTimeout(function(){if(callback)callback();},100);};s.onerror=function(){console.error('脚本加载失败:',src);setTimeout(function(){if(callback)callback();},100);};document.body.appendChild(s);};loadScript('/scripts/viewpoint/math.js',function(){console.log('math.js 加载完成, math:',typeof math);loadScript('/scripts/viewpoint/katex.min.js',function(){console.log('katex.min.js 加载完成, katex:',typeof katex);loadScript('/scripts/viewpoint/sweetalert2@11.js',function(){console.log('sweetalert2@11.js 加载完成, Swal:',typeof Swal,'Sweetalert2:',typeof Sweetalert2);if(typeof Swal==='undefined'&&typeof Sweetalert2!=='undefined'){window.Swal=window.Sweetalert2;console.log('已设置 Swal 别名');}loadScript('/scripts/viewpoint/main.js',function(){console.log('Viewpoint 页面所有脚本加载完成');});});});});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',loadViewpointScripts);}else{loadViewpointScripts();}}</script><script>if(window.location.pathname.includes('/littleGame/')){function loadLittleGameScripts(){var load=function(src,cb){var s=document.createElement('script');s.src=src;s.async=false;s.defer=false;s.onload=function(){if(cb)cb();};document.body.appendChild(s);};load('/scripts/littleGame/2048.js',function(){load('/scripts/littleGame/extra-games.js');});}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',loadLittleGameScripts);}else{loadLittleGameScripts();}}</script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><script>(() => {
+  window.ChatraID = '4bzb546NSBoJcrNyu'
+  window.Chatra = window.Chatra || function() {
+    (window.Chatra.q = window.Chatra.q || []).push(arguments)
+  }
+
+  btf.getScript('https://call.chatra.io/chatra.js').then(() => {
+    const isChatBtn = true
+    const isChatHideShow = true
+
+    if (isChatBtn) {
+      const close = () => {
+        Chatra('minimizeWidget')
+        Chatra('hide')
+      }
+
+      const open = () => {
+        Chatra('openChat', true)
+        Chatra('show')
+      }
+
+      window.ChatraSetup = { startHidden: true }
+    
+      window.chatBtnFn = () => document.getElementById('chatra').classList.contains('chatra--expanded') ? close() : open()
+
+      document.getElementById('chat-btn').style.display = 'block'
+    } else if (isChatHideShow) {
+      window.chatBtn = {
+        hide: () => Chatra('hide'),
+        show: () => Chatra('show')
+      }
+    }
+  })
+})()</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/metingjs/dist/Meting.min.js"></script><script>(() => {
+  const destroyAplayer = () => {
+    if (window.aplayers) {
+      for (let i = 0; i < window.aplayers.length; i++) {
+        if (!window.aplayers[i].options.fixed) {
+          window.aplayers[i].destroy()
+        }
+      }
+    }
+  }
+
+  const runMetingJS = () => {
+    typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+  }
+
+  btf.addGlobalFn('pjaxSend', destroyAplayer, 'destroyAplayer')
+  btf.addGlobalFn('pjaxComplete', loadMeting, 'runMetingJS')
+})()</script><script src="https://cdn.jsdelivr.net/npm/pjax/pjax.min.js"></script><script>(() => {
+  const pjaxSelectors = ["meta[property=\"og:image\"]","meta[property=\"og:title\"]","meta[property=\"og:url\"]","meta[property=\"og:description\"]","link[rel=\"canonical\"]","meta[name=\"description\"]","head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([href="/music/"]):not([href="/viewpoint/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => fn())
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || item.innerHTML || ""
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    if (e.request.status === 404) {
+      const usePjax = true
+      true 
+        ? (usePjax ? pjax.loadUrl('/404.html') : window.location.href = '/404.html')
+        : window.location.href = e.request.responseURL
+    }
+  })
+})()</script><script src="/js/fps-display.js"></script><script src="/js/post-share.js" defer></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><!-- hexo injector body_end start --><script data-pjax>
+  function butterfly_swiper_injector_config(){
+    var parent_div_git = document.getElementById('recent-posts');
+    var item_html = '<div class="recent-post-item" style="height: auto;width: 100%"><div class="blog-slider swiper-container-fade swiper-container-horizontal" id="swiper_container"><div class="blog-slider__wrp swiper-wrapper" style="transition-duration: 0ms;"><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/7844.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_database.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-14</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/7844.html&quot;);" href="javascript:void(0);" alt="">MySQL part2——结构化查询语言SQL</a><div class="blog-slider__text">SQL基本很常用的语句都在这里了，本质上是当初为了应付数据库考试整理的，后来发现还蛮有用的很方便查常用的语句</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/7844.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/39918.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java4.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-22</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/39918.html&quot;);" href="javascript:void(0);" alt="">SpringBoot part0?INF-SpringBoot这个框架都需要学习什么</a><div class="blog-slider__text">主要围绕Spring Boot中重要知识来简洁或详细的说明，其中部分不够完全，持续更新</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/39918.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/42179.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java11.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-15</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/42179.html&quot;);" href="javascript:void(0);" alt="">关于Lombok在高版本IDEA中注解处理不生效的问题解决</a><div class="blog-slider__text">基本上是彻底的解决了用 IDEA 新建 Spring Boot 项目时候会产生的 Lombok 注解处理失效的各种问题</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/42179.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/40344.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_实用.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-05</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/40344.html&quot;);" href="javascript:void(0);" alt="">个人向galgame原声带或相关音乐整理及其资源</a><div class="blog-slider__text">整理了我喜欢的galgame ost或者衍生的音乐专辑，部分资源是自己扒盘扒下来的，部分来自鸟白岛放映厅</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/40344.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/6458.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_math.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-17</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/6458.html&quot;);" href="javascript:void(0);" alt="">对书上证明样本方差是总体方差的无偏估计量的解析</a><div class="blog-slider__text">对书上证明样本方差是总体方差的无偏估计量的解析，高等教育出版社-华科大版本</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/6458.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/12811.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_alog.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-04-24</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/12811.html&quot;);" href="javascript:void(0);" alt="">第十五届蓝桥杯Java国赛B组D题-园丁题解</a><div class="blog-slider__text">第十五届蓝桥杯Java国赛B组D题-园丁题解，该题解已经发布到洛谷社区中并且被全站推荐</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/12811.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/27893.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java4.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-04-29</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/27893.html&quot;);" href="javascript:void(0);" alt="">操作系统之处理机的死锁部分概述</a><div class="blog-slider__text">对操作系统之处理机的死锁部分知识的总结，包括代码复现</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/27893.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/28134.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_lb.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-09</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/28134.html&quot;);" href="javascript:void(0);" alt="">Little Busters!EX游戏攻略</a><div class="blog-slider__text">整理了一份详细清晰的Little Busters！EX的游戏攻略，因为我自己也在推，就顺手整理了一份方便查阅的md文档</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/28134.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div><div class="blog-slider__item swiper-slide" style="width: 750px; opacity: 1; transform: translate3d(0px, 0px, 0px); transition-duration: 0ms;"><a class="blog-slider__img" onclick="pjax.loadUrl(&quot;posts/9323.html&quot;);" href="javascript:void(0);" alt=""><img width="48" height="48" src="/images/posts/cover_java9.jpg" alt="" onerror="this.src=https://unpkg.zhimg.com/akilar-candyassets/image/loading.gif; this.onerror = null;"/></a><div class="blog-slider__content"><span class="blog-slider__code">2025-05-16</span><a class="blog-slider__title" onclick="pjax.loadUrl(&quot;posts/9323.html&quot;);" href="javascript:void(0);" alt="">Spring Boot中使用Hibernate框架</a><div class="blog-slider__text">对学习完Hibernate的应用部分，主要围绕Spring Boot中使用Hibernate框架，建议学习完 Hibernate 框架再看</div><a class="blog-slider__button" onclick="pjax.loadUrl(&quot;posts/9323.html&quot;);" href="javascript:void(0);" alt="">详情       </a></div></div></div><div class="blog-slider__pagination swiper-pagination-clickable swiper-pagination-bullets"></div></div></div>';
+    console.log('已挂载butterfly_swiper')
+    parent_div_git.insertAdjacentHTML("afterbegin",item_html)
+    }
+  var elist = 'undefined'.split(',');
+  var cpage = location.pathname;
+  var epage = '/';
+  var flag = 0;
+
+  for (var i=0;i<elist.length;i++){
+    if (cpage.includes(elist[i])){
+      flag++;
+    }
+  }
+
+  if ((epage ==='all')&&(flag == 0)){
+    butterfly_swiper_injector_config();
+  }
+  else if (epage === cpage){
+    butterfly_swiper_injector_config();
+  }
+  </script><script defer src="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiper.min.js"></script><script defer data-pjax src="https://npm.elemecdn.com/hexo-butterfly-swiper/lib/swiper_init.js"></script><!-- hexo injector body_end end --></body></html>

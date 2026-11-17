@@ -1,45 +1,28 @@
-// FPS显示器
-(function() {
-  // 上一帧的时间戳
-  let prevTime = performance.now();
-  // 帧数计数器
+(() => {
+  let display = document.getElementById('fps');
+  let startedAt = performance.now();
   let frames = 0;
-  // 当前FPS值
-  let fps = 60;
-  // FPS显示元素
-  let fpsElement;
 
-  // 初始化函数
-  function init() {
-    fpsElement = document.getElementById('fps');
-    if (!fpsElement) return;
-    
-    // 请求动画帧，开始计算FPS
-    requestAnimationFrame(loop);
+  function reset() {
+    startedAt = performance.now();
+    frames = 0;
   }
 
-  // 动画循环
-  function loop(time) {
-    // 计算帧数
-    frames++;
-    
-    // 每秒更新一次FPS显示
-    if (time - prevTime >= 1000) {
-      // 计算FPS
-      fps = Math.round((frames * 1000) / (time - prevTime));
-      
-      // 更新显示
-      fpsElement.textContent = `FPS: ${fps}`;
-      
-      // 重置计数器
-      prevTime = time;
+  function sample(now) {
+    frames += 1;
+    const elapsed = now - startedAt;
+    if (elapsed >= 1000) {
+      if (display) display.textContent = 'FPS: ' + Math.round(frames * 1000 / elapsed);
+      startedAt = now;
       frames = 0;
     }
-    
-    // 继续循环
-    requestAnimationFrame(loop);
+    requestAnimationFrame(sample);
   }
 
-  // 页面加载完成后初始化
-  window.addEventListener('load', init);
+  document.addEventListener('pjax:complete', () => {
+    display = document.getElementById('fps');
+    reset();
+  });
+  document.addEventListener('visibilitychange', reset);
+  requestAnimationFrame(sample);
 })();
